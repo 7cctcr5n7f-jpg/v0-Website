@@ -89,7 +89,7 @@ export default async function FreeTrialPage() {
                     <span className="ml-1 text-[10px] font-bold text-light-grey">MEMBER LOVE</span>
                   </div>
                   <p className="mt-2 font-display text-sm font-bold uppercase leading-snug text-foreground sm:text-base">
-                    “The best part is the people who make you want to come back.”
+                    A workout that feels better together.
                   </p>
                   <p className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-light-grey">Real members. Real community.</p>
                 </div>
