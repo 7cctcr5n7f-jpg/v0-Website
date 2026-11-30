@@ -199,13 +199,13 @@ export function TrialBookingForm({ blockedDays = [] }: { blockedDays?: string[] 
         <div className="flex flex-col justify-center p-3 sm:p-4">
           <div className="flex items-center gap-1 text-neon-blue" aria-label="5 out of 5 stars">
             {Array.from({ length: 5 }).map((_, i) => <svg key={i} className="size-3 fill-current" viewBox="0 0 20 20"><path d="M10 1.5l2.5 7.2h7.8l-6.3 4.6 2.4 7.3-6.4-4.7-6.4 4.7 2.4-7.3-6.3-4.6h7.8z" /></svg>)}
-            <span className="ml-1 text-[10px] font-bold text-light-grey">MEMBER LOVE</span>
+            <span className="ml-1 text-[10px] font-bold text-light-grey">T AFRICA · GOOGLE REVIEW</span>
           </div>
-          <p className="mt-1 font-display text-xs font-bold uppercase leading-snug text-foreground sm:text-sm">
-            A workout that feels better together.
+          <p className="mt-1 font-display text-xs font-bold leading-snug text-foreground sm:text-sm">
+            “The best gym I have ever joined.”
           </p>
-          <p className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-light-grey">
-            Real members. Real community.
+          <p className="mt-1 text-[10px] font-semibold leading-snug text-light-grey sm:text-xs">
+            “Personal training experience for a fraction of the cost.”
           </p>
         </div>
       </div>
