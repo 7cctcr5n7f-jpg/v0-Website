@@ -42,7 +42,7 @@ export function TrialBenefits() {
           </div>
         </Reveal>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 lg:gap-x-14">
+        <div className="grid grid-cols-1 gap-x-10 md:grid-cols-2 md:gap-x-12 lg:gap-x-16">
           {benefits.map((b, i) => (
             <Reveal key={b.title} delay={i * 60}>
               <article className={`group flex items-start gap-4 border-t border-steel/70 py-5 sm:gap-5 sm:py-6 ${i === 3 ? 'border-b' : ''} ${i === 2 ? 'lg:border-b' : ''}`}>
