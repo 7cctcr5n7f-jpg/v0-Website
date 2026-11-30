@@ -163,7 +163,7 @@ export function TrialBookingForm({ blockedDays = [] }: { blockedDays?: string[] 
     <form
       action={formAction}
       onSubmit={() => trackFunnelEvent('trial_submit')}
-      className="rounded-2xl border border-steel bg-card p-6 sm:p-8"
+      className="rounded-2xl border border-steel bg-card p-4 sm:p-7"
     >
       {/* hidden values submitted to the server action */}
       <input type="hidden" name="fullName" value={fullName} />
@@ -190,6 +190,26 @@ export function TrialBookingForm({ blockedDays = [] }: { blockedDays?: string[] 
         style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', opacity: 0 }}
       />
 
+      <div className="mb-5 grid grid-cols-[88px_1fr] overflow-hidden rounded-xl border border-steel bg-background sm:grid-cols-[104px_1fr]">
+        <img
+          src="/gallery/tenrounds-photoshoot-female-members-boxing-duo.jpg"
+          alt="Two TENROUNDS members smiling together after training"
+          className="h-full min-h-[112px] w-full object-cover object-center"
+        />
+        <div className="flex flex-col justify-center p-3 sm:p-4">
+          <div className="flex items-center gap-1 text-neon-blue" aria-label="5 out of 5 stars">
+            {Array.from({ length: 5 }).map((_, i) => <svg key={i} className="size-3 fill-current" viewBox="0 0 20 20"><path d="M10 1.5l2.5 7.2h7.8l-6.3 4.6 2.4 7.3-6.4-4.7-6.4 4.7 2.4-7.3-6.3-4.6h7.8z" /></svg>)}
+            <span className="ml-1 text-[10px] font-bold text-light-grey">MEMBER LOVE</span>
+          </div>
+          <p className="mt-1 font-display text-xs font-bold uppercase leading-snug text-foreground sm:text-sm">
+            A workout that feels better together.
+          </p>
+          <p className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-light-grey">
+            Real members. Real community.
+          </p>
+        </div>
+      </div>
+
       <div className="flex items-center justify-between gap-4">
         <div>
           <h3 className="font-display text-2xl font-extrabold uppercase tracking-tight">
@@ -215,17 +235,10 @@ export function TrialBookingForm({ blockedDays = [] }: { blockedDays?: string[] 
         </div>
       </div>
 
-      {/* Details */}
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <TextInput label="Full Name" value={fullName} onChange={setFullName} placeholder="Thando Mokoena" className="sm:col-span-2" autoComplete="name" />
-        <TextInput label="Email Address" type="email" value={email} onChange={setEmail} placeholder="you@email.com" autoComplete="email" />
-        <TextInput label="Contact Number" type="tel" value={phone} onChange={setPhone} placeholder="+27 00 000 0000" autoComplete="tel" />
-      </div>
-
       {/* Date */}
       <div className="mt-8">
         <SectionLabel icon={CalendarDays}>Choose A Date</SectionLabel>
-        <p className="mt-2 text-xs text-light-grey">Select a date to see the available workout times for that day.</p>
+        <p className="mt-2 text-xs text-light-grey">Choose a day that suits you. Available workout times appear as soon as you select a date.</p>
         <div className="mt-3 flex justify-center rounded-xl border border-steel bg-background p-2 sm:p-3">
           <Calendar
             mode="single"
@@ -287,6 +300,14 @@ export function TrialBookingForm({ blockedDays = [] }: { blockedDays?: string[] 
           )}
         </div>
       ) : null}
+
+
+      {/* Details */}
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        <TextInput label="Full Name" value={fullName} onChange={setFullName} placeholder="Thando Mokoena" className="sm:col-span-2" autoComplete="name" />
+        <TextInput label="Email Address" type="email" value={email} onChange={setEmail} placeholder="you@email.com" autoComplete="email" />
+        <TextInput label="Contact Number" type="tel" value={phone} onChange={setPhone} placeholder="+27 00 000 0000" autoComplete="tel" />
+      </div>
 
       {/* One concise consent, with the complete existing wording available on demand. */}
       <div className="mt-8">
