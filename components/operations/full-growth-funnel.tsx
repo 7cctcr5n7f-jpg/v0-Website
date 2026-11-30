@@ -215,9 +215,29 @@ export function FullGrowthFunnel({ bookings, trialsReached, members }: Props) {
               <div className="flex items-center justify-between gap-2"><p className="text-[9px] font-black uppercase tracking-wider text-[#007FAE]">Campaign attribution</p><p className="text-[9px] font-semibold text-slate-500">{selected.campaigns.attributedBookings} tagged · {selected.campaigns.unattributedBookings} untagged bookings</p></div>
               {selected.campaigns.breakdown.length ? <div className="mt-1.5 space-y-1">{selected.campaigns.breakdown.slice(0,3).map((campaign) => <div key={campaign.source + campaign.medium + campaign.campaign} className="flex items-center justify-between gap-2 text-[9px]"><span className="min-w-0 truncate font-semibold text-slate-600">{campaign.source} / {campaign.medium} · {campaign.campaign}</span><span className="shrink-0 font-black text-[#102A43]">{campaign.bookings} bookings · {campaign.members} members</span></div>)}</div> : <p className="mt-1 text-[9px] leading-4 text-slate-500">No tagged trial bookings in this period yet. New bookings will capture first-touch campaign UTMs.</p>}
             </div> : null}
-            <div className="mt-2 grid grid-cols-2 gap-2 border-t border-slate-100 pt-2">
-              <div><p className="text-[9px] text-slate-400">Website → trial page</p><p className="text-sm font-black text-[#102A43]">{selected?.rates.websiteToTrialPage.toFixed(1) ?? '0.0'}%</p></div>
-              <div><p className="text-[9px] text-slate-400">Website → member</p><p className="text-sm font-black text-[#102A43]">{selected?.rates.websiteToMember.toFixed(2) ?? '0.00'}%</p></div>
+            <div className="mt-3 border-t border-slate-100 pt-3">
+              <p className="text-[9px] font-black uppercase tracking-wider text-[#007FAE]">Conversion rates · selected month</p>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <div className="rounded-lg bg-[#F0FAFE] p-2.5">
+                  <p className="text-[9px] text-slate-500">Trial page → booking</p>
+                  <p className="mt-0.5 text-lg font-black text-[#102A43]">{selected?.rates.trialPageToBooking.toFixed(1) ?? '0.0'}%</p>
+                </div>
+                <div className="rounded-lg bg-slate-50 p-2.5">
+                  <p className="text-[9px] text-slate-500">Attendance rate</p>
+                  <p className="mt-0.5 text-lg font-black text-[#102A43]">Not tracked</p>
+                  <p className="text-[8px] text-slate-400">Attendance is not recorded yet</p>
+                </div>
+                <div className="rounded-lg bg-[#F0FAFE] p-2.5">
+                  <p className="text-[9px] text-slate-500">Membership rate*</p>
+                  <p className="mt-0.5 text-lg font-black text-[#102A43]">{selected?.rates.trialReachedToMember.toFixed(1) ?? '0.0'}%</p>
+                  <p className="text-[8px] text-slate-400">Members ÷ trial dates reached</p>
+                </div>
+                <div className="rounded-lg bg-[#EAF4F8] p-2.5">
+                  <p className="text-[9px] text-slate-500">Website visitor → member</p>
+                  <p className="mt-0.5 text-lg font-black text-[#102A43]">{selected?.rates.websiteToMember.toFixed(2) ?? '0.00'}%</p>
+                </div>
+              </div>
+              <p className="mt-2 text-[8px] leading-4 text-slate-400">*Until attendance is captured, membership rate uses completed trial appointment dates as its denominator. It is a matured-trial proxy, not an attended-trial conversion rate.</p>
             </div>
           </div>
           <div className="mt-2 flex items-center justify-between gap-2 rounded-lg bg-[#102A43] px-3 py-2 text-white">
