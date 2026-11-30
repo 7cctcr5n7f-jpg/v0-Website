@@ -192,7 +192,7 @@ export function TrialBookingForm({ blockedDays = [] }: { blockedDays?: string[] 
 
       <div className="mb-5 grid grid-cols-[88px_1fr] overflow-hidden rounded-xl border border-steel bg-background sm:grid-cols-[104px_1fr]">
         <img
-          src="/gallery/tenrounds-photoshoot-female-members-boxing-duo.jpg"
+          src="/member-review.jpg"
           alt="Two TENROUNDS members smiling together after training"
           className="h-full min-h-[112px] w-full object-cover object-center"
         />
