@@ -197,15 +197,15 @@ export function TrialBookingForm({ blockedDays = [] }: { blockedDays?: string[] 
           className="h-full min-h-[112px] w-full object-cover object-center"
         />
         <div className="flex flex-col justify-center p-3 sm:p-4">
-          <div className="flex items-center gap-1 text-neon-blue" aria-label="5 out of 5 stars">
-            {Array.from({ length: 5 }).map((_, i) => <svg key={i} className="size-3 fill-current" viewBox="0 0 20 20"><path d="M10 1.5l2.5 7.2h7.8l-6.3 4.6 2.4 7.3-6.4-4.7-6.4 4.7 2.4-7.3-6.3-4.6h7.8z" /></svg>)}
-            <span className="ml-1 text-[10px] font-bold text-light-grey">T AFRICA · GOOGLE REVIEW</span>
+          <div className="flex flex-wrap items-center gap-1 text-neon-blue" aria-label="5 out of 5 stars">
+            {Array.from({ length: 5 }).map((_, i) => <svg key={i} className="size-3 fill-current" viewBox="0 0 20 20"><path d="M10 1.5l2.5 7.2h7.8l-6.3 4.6 2.4 7.3-6.4-4.7-6.4 4.7 2.4-7.3-6.3-4.6h7.8z" /> </svg>)}
+            <span className="ml-1 text-[10px] font-bold uppercase tracking-wide text-light-grey">Google review · Riaan van Wyk</span>
           </div>
           <p className="mt-1 font-display text-xs font-bold leading-snug text-foreground sm:text-sm">
-            “The best gym I have ever joined.”
+            “Visit them for a free first session. You will be hooked.”
           </p>
           <p className="mt-1 text-[10px] font-semibold leading-snug text-light-grey sm:text-xs">
-            “Personal training experience for a fraction of the cost.”
+            “No booking. No lengthy contracts. Workout when it suits you.”
           </p>
         </div>
       </div>
