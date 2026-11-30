@@ -64,7 +64,7 @@ export function TrialBookingForm({ blockedDays = [] }: { blockedDays?: string[] 
   const [phone, setPhone] = useState('')
   const [date, setDate] = useState<Date | undefined>(undefined)
   const [time, setTime] = useState<string>('')
-  const [agreed, setAgreed] = useState<Record<string, boolean>>({})
+  const [agreed, setAgreed] = useState(false)
   const [attribution, setAttribution] = useState<CampaignAttribution>(emptyAttribution)
 
   useEffect(() => {
@@ -135,7 +135,7 @@ export function TrialBookingForm({ blockedDays = [] }: { blockedDays?: string[] 
   }, [date])
 
   const hasSlots = slotGroups.length > 0
-  const allAgreed = AGREEMENTS.every((a) => agreed[a.id])
+  const allAgreed = agreed
 
   const canSubmit =
     fullName.trim() !== '' &&
@@ -287,33 +287,40 @@ export function TrialBookingForm({ blockedDays = [] }: { blockedDays?: string[] 
         </div>
       ) : null}
 
-      {/* Agreements */}
+      {/* One concise consent, with the complete existing wording available on demand. */}
       <div className="mt-8">
-        <SectionLabel icon={ShieldCheck}>Agreements</SectionLabel>
-        <div className="mt-3 space-y-3">
-          {AGREEMENTS.map((a) => (
-            <label
-              key={a.id}
-              className={cn(
-                'flex cursor-pointer gap-3 rounded-xl border p-4 transition-colors',
-                agreed[a.id] ? 'border-neon-blue/50 bg-cobalt/5' : 'border-steel bg-background',
-              )}
-            >
-              <input
-                type="checkbox"
-                checked={!!agreed[a.id]}
-                onChange={(e) => setAgreed((prev) => ({ ...prev, [a.id]: e.target.checked }))}
-                className="mt-1 size-4 shrink-0 accent-[var(--color-neon-blue)]"
-                required
-              />
-              <span>
-                <span className="block font-display text-sm font-bold uppercase tracking-wide text-foreground">
-                  {a.title}
-                </span>
-                <span className="mt-1 block text-xs leading-relaxed text-light-grey">{a.body}</span>
-              </span>
-            </label>
-          ))}
+        <SectionLabel icon={ShieldCheck}>Agreement &amp; Consent</SectionLabel>
+        <div className={cn(
+          'mt-3 rounded-xl border p-4 transition-colors',
+          agreed ? 'border-neon-blue/50 bg-cobalt/5' : 'border-steel bg-background',
+        )}>
+          <label className="flex cursor-pointer items-start gap-3">
+            <input
+              type="checkbox"
+              checked={agreed}
+              onChange={(e) => setAgreed(e.target.checked)}
+              className="mt-1 size-4 shrink-0 accent-[var(--color-neon-blue)]"
+              required
+            />
+            <span className="text-sm leading-relaxed text-foreground">
+              I have read and agree to the TENROUNDS safety, risk and liability agreement.
+              <span className="mt-1 block text-xs text-light-grey">Please read the full agreement before accepting.</span>
+            </span>
+          </label>
+          <details className="group mt-3 border-t border-steel/70 pt-3">
+            <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-bold text-neon-blue hover:text-foreground">
+              <span>Read the full agreement</span>
+              <ArrowRight className="size-3 transition-transform group-open:rotate-90" />
+            </summary>
+            <div className="mt-3 space-y-3 text-xs leading-relaxed text-light-grey">
+              {AGREEMENTS.map((agreement) => (
+                <section key={agreement.id}>
+                  <h4 className="mb-1 font-bold uppercase tracking-wide text-foreground">{agreement.title}</h4>
+                  <p>{agreement.body}</p>
+                </section>
+              ))}
+            </div>
+          </details>
         </div>
       </div>
 
