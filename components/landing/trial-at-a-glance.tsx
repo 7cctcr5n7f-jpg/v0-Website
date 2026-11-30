@@ -1,73 +1,58 @@
-import { Clock, Award, MapPin, Droplets, CreditCard, Smile, Check } from 'lucide-react'
+import { Clock, Award, MapPin, Droplets, CreditCard, Smile } from 'lucide-react'
 import { SectionHeading } from '@/components/section-heading'
 import { Reveal } from '@/components/reveal'
 
-type Fact = {
-  icon: typeof Clock
-  label: string
-  value: string
-  tone: 'blue' | 'green'
-}
-
-const facts: Fact[] = [
-  { icon: Clock, label: 'Workout Duration', value: '30 Minutes', tone: 'blue' },
-  { icon: Award, label: 'Experience Needed', value: 'None At All', tone: 'green' },
-  { icon: Droplets, label: 'What To Bring', value: 'Activewear & Water', tone: 'blue' },
-  { icon: CreditCard, label: 'Payment Required', value: 'Nothing. R0', tone: 'green' },
-  {
-    icon: MapPin,
-    label: 'Where',
-    value: '649 Borzoi Street, Garsfontein',
-    tone: 'blue',
-  },
-  { icon: Smile, label: 'Pressure To Join', value: 'Absolutely None', tone: 'green' },
+const facts = [
+  { icon: Clock, label: 'Workout', value: '30 minutes', detail: 'A complete coached session', span: false },
+  { icon: Award, label: 'Experience', value: 'None needed', detail: 'Beginners are welcome', span: false },
+  { icon: Droplets, label: 'Bring along', value: 'Activewear + water', detail: 'That is all you need', span: false },
+  { icon: CreditCard, label: 'Your first session', value: 'FREE · R0', detail: 'No payment details required', span: false },
+  { icon: Smile, label: 'Commitment', value: 'Zero pressure', detail: 'Try us before you decide', span: false },
+  { icon: MapPin, label: 'Find us', value: '649 Borzoi Street, Garsfontein', detail: 'Pretoria East', span: true },
 ]
 
 export function TrialAtAGlance() {
   return (
-    <section className="bg-charcoal py-20 lg:py-28">
-      <div className="mx-auto max-w-7xl px-5 lg:px-8">
-        <SectionHeading align="center" eyebrow="The Essentials" title="Trial At A Glance" className="mx-auto" />
+    <section className="relative overflow-hidden bg-charcoal py-14 sm:py-20 lg:py-24">
+      <div className="pointer-events-none absolute -right-28 top-8 size-80 rounded-full bg-cobalt/10 blur-[110px]" />
+      <div className="relative mx-auto max-w-6xl px-5 lg:px-8">
+        <Reveal>
+          <div className="mx-auto mb-8 max-w-2xl text-center sm:mb-12">
+            <span className="text-xs font-bold uppercase tracking-[0.24em] text-neon-blue">Before you book</span>
+            <h2 className="mt-3 font-display text-3xl font-black uppercase leading-none tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+              The details. <span className="text-neon-blue">Sorted.</span>
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-light-grey sm:text-base">
+              Everything you need to know before your first TENROUNDS session.
+            </p>
+          </div>
+        </Reveal>
 
-        <div className="mt-10 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-          {facts.map((f, i) => {
-            const green = f.tone === 'green'
-            return (
-              <Reveal key={f.label} delay={i * 70}>
-                <div
-                  className={`group relative flex h-full items-center gap-4 overflow-hidden rounded-2xl border bg-card p-5 transition-all duration-300 hover:-translate-y-1 ${
-                    green
-                      ? 'border-neon-green/25 hover:border-neon-green/60 hover:green-glow'
-                      : 'border-steel hover:border-neon-blue/60 hover:blue-glow'
-                  }`}
-                >
-                  {/* left accent rail */}
-                  <span
-                    className={`absolute inset-y-0 left-0 w-1 ${green ? 'bg-neon-green' : 'bg-neon-blue'}`}
-                  />
-
-                  {/* icon orb */}
-                  <span
-                    className={`relative flex size-12 shrink-0 items-center justify-center rounded-xl text-white shadow-lg transition-transform duration-300 group-hover:scale-110 ${
-                      green ? 'bg-neon-green' : 'bg-gradient-to-br from-cobalt to-neon-blue'
-                    }`}
-                  >
-                    <f.icon className="size-5" />
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5">
+          {facts.map((fact, i) => (
+            <Reveal key={fact.label} delay={i * 55}>
+              <article
+                className={`group relative flex h-full min-h-[132px] flex-col justify-between overflow-hidden rounded-xl border border-steel/80 bg-card/80 p-3.5 transition-all duration-300 hover:-translate-y-1 hover:border-neon-blue/60 sm:min-h-[154px] sm:p-5 ${fact.span ? 'col-span-2 lg:col-span-1' : ''}`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex size-9 items-center justify-center rounded-lg bg-cobalt/20 text-neon-blue sm:size-10">
+                    <fact.icon className="size-4 sm:size-[18px]" />
                   </span>
-
-                  <div className="min-w-0">
-                    <p className="flex items-center gap-1.5 font-display text-xs font-bold uppercase tracking-widest text-mid-grey">
-                      {f.label}
-                      {green && <Check className="size-3.5 text-neon-green" />}
-                    </p>
-                    <p className="mt-1 font-display text-lg font-black uppercase leading-tight tracking-tight text-foreground text-balance">
-                      {f.value}
-                    </p>
-                  </div>
+                  <span className="font-display text-[9px] font-bold uppercase tracking-[0.16em] text-mid-grey sm:text-[10px]">
+                    0{i + 1}
+                  </span>
                 </div>
-              </Reveal>
-            )
-          })}
+                <div className="mt-4 min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-mid-grey sm:text-xs">{fact.label}</p>
+                  <p className="mt-1 font-display text-sm font-black uppercase leading-tight tracking-tight text-foreground sm:text-lg">
+                    {fact.value}
+                  </p>
+                  <p className="mt-1 text-[11px] leading-snug text-light-grey sm:text-xs">{fact.detail}</p>
+                </div>
+                <span className="pointer-events-none absolute bottom-0 left-0 h-0.5 w-0 bg-neon-blue transition-all duration-300 group-hover:w-full" />
+              </article>
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>
