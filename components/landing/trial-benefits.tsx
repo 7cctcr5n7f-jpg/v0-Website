@@ -42,10 +42,10 @@ export function TrialBenefits() {
           </div>
         </Reveal>
 
-        <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-2 lg:gap-x-10 lg:gap-y-5">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-5 lg:grid-cols-2 lg:gap-x-10 lg:gap-y-5">
           {benefits.map((b, i) => (
             <Reveal key={b.title} delay={i * 70}>
-              <article className="group flex h-full items-start gap-4 rounded-xl border border-steel/80 bg-card/70 p-4 transition-all duration-300 hover:border-neon-blue/50 hover:bg-card sm:gap-5 sm:p-5">
+              <article className="group flex h-full items-start gap-3 rounded-xl border border-steel/80 bg-card/70 p-3.5 transition-all duration-300 hover:border-neon-blue/50 hover:bg-card sm:gap-5 sm:p-5">
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cobalt to-neon-blue text-white shadow-md transition-transform duration-300 group-hover:scale-105">
                   <b.icon className="size-5" />
                 </span>
