@@ -225,6 +225,7 @@ export function TrialBookingForm({ blockedDays = [] }: { blockedDays?: string[] 
       {/* Date */}
       <div className="mt-8">
         <SectionLabel icon={CalendarDays}>Choose A Date</SectionLabel>
+        <p className="mt-2 text-xs text-light-grey">Select a date to see the available workout times for that day.</p>
         <div className="mt-3 flex justify-center rounded-xl border border-steel bg-background p-2 sm:p-3">
           <Calendar
             mode="single"
