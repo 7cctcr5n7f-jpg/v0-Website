@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { MessageCircle } from 'lucide-react'
+import { MessageCircle, Star } from 'lucide-react'
 import { TrialBookingForm } from '@/components/forms/trial-booking-form'
 import { TrialBenefits } from '@/components/landing/trial-benefits'
 import { TrialAtAGlance } from '@/components/landing/trial-at-a-glance'
@@ -76,6 +76,25 @@ export default async function FreeTrialPage() {
 
           {/* form */}
           <div id="book" className="scroll-mt-28 lg:sticky lg:top-28">
+            <div className="mb-4 overflow-hidden rounded-2xl border border-steel bg-card">
+              <div className="grid grid-cols-[112px_1fr] items-stretch sm:grid-cols-[140px_1fr]">
+                <img
+                  src="/gallery/tenrounds-photoshoot-female-members-boxing-duo.jpg"
+                  alt="TENROUNDS members enjoying a workout together"
+                  className="h-full min-h-[150px] w-full object-cover"
+                />
+                <div className="flex flex-col justify-center p-4 sm:p-5">
+                  <div className="flex items-center gap-1 text-neon-blue" aria-label="5 out of 5 stars">
+                    {Array.from({ length: 5 }).map((_, i) => <Star key={i} className="size-3.5 fill-current" />)}
+                    <span className="ml-1 text-[10px] font-bold text-light-grey">MEMBER LOVE</span>
+                  </div>
+                  <p className="mt-2 font-display text-sm font-bold uppercase leading-snug text-foreground sm:text-base">
+                    “The best part is the people who make you want to come back.”
+                  </p>
+                  <p className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-light-grey">Real members. Real community.</p>
+                </div>
+              </div>
+            </div>
             <TrialBookingForm blockedDays={blockedList} />
           </div>
         </div>
