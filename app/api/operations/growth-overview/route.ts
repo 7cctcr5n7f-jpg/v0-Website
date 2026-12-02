@@ -69,7 +69,7 @@ async function dailyVisits(startDate: string, endDate: string, filter?: string) 
 function classifyReferrer(hostname: string) {
   const host = hostname.toLowerCase().replace(/^www\./, '')
   if (!host || ['(direct)', 'direct', '(not set)', 'not set', '(none)'].includes(host)) return 'Direct'
-  if (host.includes('google.')) return 'Google'
+  if (host.includes('google') && !host.includes('tagassistant') && !host.includes('googleusercontent')) return 'Google'
   if (/(facebook|instagram|tiktok|linkedin|pinterest|twitter|youtube|threads|whatsapp)\./.test(host) || host === 'x.com' || host.endsWith('.x.com')) return 'Social'
   return 'Other referral'
 }
