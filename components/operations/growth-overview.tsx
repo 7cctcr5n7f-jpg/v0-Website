@@ -30,12 +30,12 @@ function startOfWindow() {
 }
 function channelLabel(value: string) {
   const v = value.toLowerCase()
-  if (v.includes('organic search')) return 'Google / organic search'
-  if (v.includes('organic social')) return 'Social media / organic'
-  if (v.includes('paid social')) return 'Social media / paid'
-  if (v.includes('paid search')) return 'Google / paid search'
-  if (v.includes('direct')) return 'Direct'
-  if (v.includes('referral')) return 'Referral websites'
+  if (v.includes('google / organic')) return 'Google · organic'
+  if (v.includes('google / cpc') || v.includes('google / paid')) return 'Google · paid'
+  if (v.includes('facebook') || v.includes('instagram') || v.includes('tiktok') || v.includes('linkedin')) return 'Social · ' + value
+  if (v.includes('(direct)') || v === 'direct / (none)') return 'Direct'
+  if (v.includes('organic')) return 'Other organic search · ' + value
+  if (v.includes('referral')) return 'Referral · ' + value
   if (v.includes('email')) return 'Email'
   return value
 }
@@ -111,7 +111,7 @@ export function GrowthOverview() {
       <div className="mt-4 grid gap-3 xl:grid-cols-[.82fr_1.18fr]">
         <div className="rounded-2xl border border-[#E5EDF2] p-4">
           <div className="flex items-center gap-2"><Search size={15} className="text-[#008FC4]"/><h3 className="text-sm font-black text-[#102A43]">Where visitors come from</h3></div>
-          <p className="mt-1 text-[10px] text-slate-500">GA4 sessions by acquisition channel, across the selected period.</p>
+          <p className="mt-1 text-[10px] text-slate-500">GA4 sessions by source / medium, across the selected period.</p>
           <div className="mt-4 space-y-3">
             {data.channels.map((row) => <div key={row.channel}>
               <div className="mb-1 flex items-center justify-between gap-2 text-[10px]"><span className="font-bold text-[#17344C]">{channelLabel(row.channel)}</span><span className="font-black tabular-nums text-[#102A43]">{fmt(row.sessions)} <span className="font-medium text-slate-400">sessions</span></span></div>
@@ -119,7 +119,7 @@ export function GrowthOverview() {
             </div>)}
             {!data.channels.length ? <p className="text-xs text-slate-500">No acquisition-channel rows were returned.</p> : null}
           </div>
-          <p className="mt-3 border-t border-slate-100 pt-3 text-[9px] leading-4 text-slate-400">Google organic, paid search, organic social, paid social, direct and referral traffic are kept separate where GA4 can attribute the session.</p>
+          <p className="mt-3 border-t border-slate-100 pt-3 text-[9px] leading-4 text-slate-400">Google organic, Google Ads, social networks, direct and referral sources are separated using GA4 session source / medium.</p>
         </div>
 
         <div className="rounded-2xl border border-[#E5EDF2] p-4">
