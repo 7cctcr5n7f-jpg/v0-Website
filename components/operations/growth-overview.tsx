@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { Activity, RefreshCw, Globe2, MousePointerClick, CalendarCheck, Users, Search, Instagram, ArrowUpRight, ArrowDownRight, Minus, AlertTriangle } from 'lucide-react'
+import { Activity, RefreshCw, Globe2, MousePointerClick, CalendarCheck, Users, Search, AlertTriangle } from 'lucide-react'
 
 type Daily = {
   date: string; visitors: number; sessions: number; pageviews: number
@@ -14,6 +14,7 @@ type Payload = {
   refreshedAt: string
   totals: { visitors: number; sessions: number; pageviews: number; trialVisitors: number; trialSessions: number; trialPageviews: number; bookings: number; members: number }
   channels: Channel[]
+  monthly: Array<{ month: string; visitors: number; trialVisitors: number; bookings: number; members: number; sessions: number; pageviews: number; trialSessions: number; trialPageviews: number }>
   daily: Daily[]
   notes: string[]
 }
@@ -38,12 +39,6 @@ function channelLabel(value: string) {
   if (v.includes('email')) return 'Email'
   return value
 }
-function trend(current: number, previous: number) {
-  if (!previous) return { label: current ? 'New' : '0%', icon: current ? ArrowUpRight : Minus, tone: current ? 'up' : 'flat' }
-  const value = ((current - previous) / previous) * 100
-  return { label: (value > 0 ? '+' : '') + value.toFixed(0) + '%', icon: value > 0 ? ArrowUpRight : value < 0 ? ArrowDownRight : Minus, tone: value > 0 ? 'up' : value < 0 ? 'down' : 'flat' }
-}
-
 export function GrowthOverview() {
   const [data, setData] = useState<Payload | null>(null)
   const [loading, setLoading] = useState(false)
@@ -67,17 +62,7 @@ export function GrowthOverview() {
     } finally { setLoading(false) }
   }
 
-  const months = useMemo(() => {
-    if (!data) return []
-    const grouped = new Map<string, { month: string; visitors: number; trialVisitors: number; bookings: number; members: number }>()
-    for (const day of data.daily) {
-      const month = day.date.slice(0,7)
-      if (!grouped.has(month)) grouped.set(month, { month, visitors: 0, trialVisitors: 0, bookings: 0, members: 0 })
-      const row = grouped.get(month)!
-      row.visitors += day.visitors; row.trialVisitors += day.trialVisitors; row.bookings += day.bookings; row.members += day.members
-    }
-    return [...grouped.values()]
-  }, [data])
+  const months = useMemo(() => data?.monthly || [], [data])
   const selectedDays = data?.daily.filter(day => day.date.startsWith(selectedMonth)) || []
   const maxTraffic = Math.max(1, ...selectedDays.map(day => Math.max(day.visitors, day.trialVisitors)))
   const maxConversions = Math.max(1, ...selectedDays.map(day => Math.max(day.bookings, day.members)))
