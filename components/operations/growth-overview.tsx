@@ -38,9 +38,12 @@ function rangeFor(preset: Preset) {
 function fmt(value: number) { return new Intl.NumberFormat('en-ZA').format(value) }
 function labelFor(bucket: string, granularity: 'day' | 'week' | 'month') {
   const date = new Date(bucket + 'T12:00:00Z')
-  if (granularity === 'month') return date.toLocaleDateString('en-ZA', { month: 'short', year: '2-digit', timeZone: 'UTC' })
-  if (granularity === 'week') return date.toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', timeZone: 'UTC' })
-  return date.toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+  if (granularity === 'month') {
+    return date.toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })
+  }
+  const day = String(date.getUTCDate()).padStart(2, '0')
+  const month = date.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' })
+  return day + ' ' + month
 }
 
 
@@ -69,7 +72,7 @@ function TrendChart({
   const left = 58
   const right = 18
   const top = 14
-  const bottom = 54
+  const bottom = 38
   const plotWidth = width - left - right
   const plotHeight = height - top - bottom
   const maximum = Math.max(1, ...rows.flatMap(row => metrics.map(metric => row[metric.key])))
@@ -79,7 +82,10 @@ function TrendChart({
   const groupWidth = plotWidth / rows.length
   const barWidth = Math.max(3, Math.min(metrics.length === 1 ? 34 : 24, groupWidth * (metrics.length === 1 ? 0.58 : 0.32)))
   const barGap = metrics.length > 1 ? Math.max(2, Math.min(8, groupWidth * 0.06)) : 0
-  const labelCount = Math.min(rows.length, granularity === 'day' ? 8 : 10)
+  // Weekly buckets are spaced far enough to show every date for a quarter.
+  // For longer ranges, thin labels to avoid collisions while retaining exact dates in tooltips.
+  const labelLimit = granularity === 'day' ? 8 : granularity === 'week' ? 14 : 12
+  const labelCount = Math.min(rows.length, labelLimit)
   const labelIndexes = new Set<number>()
   if (labelCount === 1) labelIndexes.add(0)
   else for (let i = 0; i < labelCount; i++) labelIndexes.add(Math.round(i * (rows.length - 1) / (labelCount - 1)))
@@ -128,11 +134,10 @@ function TrendChart({
         return <text
           key={rows[index].bucket}
           x={x}
-          y={height - 9}
-          transform={'rotate(-32 ' + x + ' ' + (height - 9) + ')'}
-          textAnchor="end"
+          y={height - 10}
+          textAnchor="middle"
           fill="#718393"
-          fontSize="12"
+          fontSize="10"
         >{label}</text>
       })}
     </svg>
@@ -240,7 +245,6 @@ export function GrowthOverview() {
             <div className="flex flex-wrap gap-3 text-[9px] font-semibold text-slate-500"><span className="flex items-center gap-1"><i className="size-2 rounded-sm bg-[#102A43]"/> Trials booked</span><span className="flex items-center gap-1"><i className="size-2 rounded-sm bg-emerald-500"/> New members</span></div>
             <TrendChart rows={trend} granularity={data.dateRange.granularity} height={200} metrics={[{ key: 'bookings', label: 'Trials booked', color: '#102A43' }, { key: 'members', label: 'New members', color: '#10B981' }]} />
           </div>
-          <div className="mt-2 grid gap-1 text-center text-[8px] font-semibold text-slate-400" style={{gridTemplateColumns:`repeat(${trend.length},minmax(0,1fr))`}}>{trend.map(row=><span key={row.bucket} className="min-w-0 truncate" title={labelFor(row.bucket,data.dateRange.granularity)}>{labelFor(row.bucket,data.dateRange.granularity)}</span>)}</div>
         </div>
       </div>
 
