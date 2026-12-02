@@ -1,92 +1,108 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Activity, RefreshCw, Globe2, MousePointerClick, CalendarCheck, Users, Search, AlertTriangle } from 'lucide-react'
 
-type Daily = {
-  date: string; visitors: number; sessions: number; pageviews: number
-  trialVisitors: number; trialSessions: number; trialPageviews: number
+type Trend = {
+  bucket: string; visitors: number; pageviews: number; trialVisitors: number; trialPageviews: number
   bookings: number; members: number
 }
 type Channel = { channel: string; visitors: number; pageviews: number }
+type Preset = 'week' | 'month' | '3months' | '6months' | '12months'
 type Payload = {
   property: string
-  dateRange: { startDate: string; endDate: string }
+  dateRange: { startDate: string; endDate: string; preset: string; days: number; granularity: 'day' | 'week' | 'month' }
   refreshedAt: string
-  totals: { visitors: number; sessions: number; pageviews: number; trialVisitors: number; trialSessions: number; trialPageviews: number; bookings: number; members: number }
+  totals: { visitors: number; pageviews: number; trialVisitors: number; trialPageviews: number; bookings: number; members: number }
   channels: Channel[]
-  monthly: Array<{ month: string; visitors: number; trialVisitors: number; bookings: number; members: number; sessions: number; pageviews: number; trialSessions: number; trialPageviews: number }>
-  daily: Daily[]
+  trend: Trend[]
   notes: string[]
 }
 
+const PRESETS: Array<{ id: Preset; label: string; days: number }> = [
+  { id: 'week', label: 'Last week', days: 7 },
+  { id: 'month', label: 'Last month', days: 30 },
+  { id: '3months', label: '3 months', days: 90 },
+  { id: '6months', label: '6 months', days: 180 },
+  { id: '12months', label: '12 months', days: 365 },
+]
 function dateInSA(date: Date) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Johannesburg', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date)
 }
+function rangeFor(preset: Preset) {
+  const endDate = dateInSA(new Date())
+  const end = new Date(endDate + 'T12:00:00Z')
+  end.setUTCDate(end.getUTCDate() - (PRESETS.find(item => item.id === preset)?.days || 7) + 1)
+  return { startDate: end.toISOString().slice(0, 10), endDate }
+}
 function fmt(value: number) { return new Intl.NumberFormat('en-ZA').format(value) }
-function startOfWindow() {
-  const today = dateInSA(new Date())
-  const first = new Date(Date.UTC(Number(today.slice(0,4)), Number(today.slice(5,7))-1-2, 1))
-  return first.toISOString().slice(0,10)
+function labelFor(bucket: string, granularity: 'day' | 'week' | 'month') {
+  const date = new Date(bucket + 'T12:00:00Z')
+  if (granularity === 'month') return date.toLocaleDateString('en-ZA', { month: 'short', year: '2-digit', timeZone: 'UTC' })
+  if (granularity === 'week') return date.toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+  return date.toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 }
 
 export function GrowthOverview() {
   const [data, setData] = useState<Payload | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [selectedMonth, setSelectedMonth] = useState('')
+  const [preset, setPreset] = useState<Preset>('3months')
 
-  async function refresh() {
+  async function refresh(nextPreset: Preset = preset) {
     setLoading(true); setError('')
     try {
-      const endDate = dateInSA(new Date())
+      const range = rangeFor(nextPreset)
       const response = await fetch('/api/operations/growth-overview', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ startDate: startOfWindow(), endDate }),
+        body: JSON.stringify({ ...range, preset: nextPreset }),
       })
       const body = await response.json()
       if (!response.ok) throw new Error(body.error || 'Could not refresh the growth report.')
       setData(body as Payload)
-      setSelectedMonth(endDate.slice(0,7))
+      setPreset(nextPreset)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Growth report refresh failed.')
     } finally { setLoading(false) }
   }
 
-  const months = useMemo(() => data?.monthly || [], [data])
-  const selectedDays = data?.daily.filter(day => day.date.startsWith(selectedMonth)) || []
-  const maxTraffic = Math.max(1, ...selectedDays.map(day => Math.max(day.visitors, day.trialVisitors)))
-  const maxConversions = Math.max(1, ...selectedDays.map(day => Math.max(day.bookings, day.members)))
-  const maxChannel = Math.max(1, ...(data?.channels || []).map(row => row.visitors))
-  const selectedMonthSummary = months.find(row => row.month === selectedMonth)
   const total = data?.totals
+  const maxTraffic = Math.max(1, ...(data?.trend || []).map(row => Math.max(row.visitors, row.trialVisitors)))
+  const maxConversions = Math.max(1, ...(data?.trend || []).map(row => Math.max(row.bookings, row.members)))
+  const maxChannel = Math.max(1, ...(data?.channels || []).map(row => row.visitors))
   const cards = [
-    { label: 'Website visitors', value: total?.visitors, detail: 'Vercel visitors · privacy-safe daily IDs', icon: Globe2 },
-    { label: 'Trial-page visitors', value: total?.trialVisitors, detail: 'Vercel visitors to /free-trial', icon: MousePointerClick },
+    { label: 'Website visitors', value: total?.visitors, detail: 'Vercel unique visitors · selected period', icon: Globe2 },
+    { label: 'Trial-page visitors', value: total?.trialVisitors, detail: 'Visitors to /free-trial', icon: MousePointerClick },
     { label: 'Trials booked', value: total?.bookings, detail: 'Counted on booking-created date', icon: CalendarCheck },
     { label: 'New members', value: total?.members, detail: 'Counted on signup-created date', icon: Users },
   ]
+  const trend = data?.trend || []
 
   return <section className="rounded-[26px] border border-[#DDE8EF] bg-white p-4 shadow-[0_10px_32px_rgba(16,42,67,.05)] sm:p-5">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
         <p className="text-[9px] font-black uppercase tracking-[.19em] text-[#008FC4]">01 / The complete customer journey</p>
         <h2 className="mt-1 text-xl font-black tracking-tight text-[#102A43] sm:text-2xl">From discovery to membership</h2>
-        <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-500">One live view of where visitors come from, what they view, and how many book a trial or become members.</p>
+        <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-500">See how discovery turns into trial-page visits, bookings and new memberships over time.</p>
       </div>
-      <button type="button" onClick={refresh} disabled={loading} className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#102A43] px-4 py-2.5 text-[11px] font-extrabold text-white hover:bg-[#17496B] disabled:opacity-60">
+      <button type="button" onClick={() => refresh()} disabled={loading} className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#102A43] px-4 py-2.5 text-[11px] font-extrabold text-white hover:bg-[#17496B] disabled:opacity-60">
         <RefreshCw size={13} className={loading ? 'animate-spin' : ''}/>{loading ? 'Refreshing…' : 'Refresh live data'}
       </button>
+    </div>
+
+    <div className="mt-4 flex flex-wrap items-center gap-2" aria-label="Reporting period">
+      {PRESETS.map(item => <button key={item.id} type="button" onClick={() => refresh(item.id)} disabled={loading} aria-pressed={preset === item.id} className={`rounded-full border px-3.5 py-2 text-[10px] font-extrabold transition ${preset === item.id ? 'border-[#102A43] bg-[#102A43] text-white' : 'border-[#DDE8EF] bg-white text-[#526779] hover:border-[#00AEEF] hover:text-[#0878EF]'} disabled:opacity-50`}>{item.label}</button>)}
     </div>
 
     {error ? <div role="alert" className="mt-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900"><AlertTriangle size={15} className="mt-0.5 shrink-0"/>{error}</div> : null}
     {!data ? <div className="mt-5 rounded-2xl border border-dashed border-[#C9DCE6] bg-[#F7FAFC] p-7 text-center">
       <Activity size={23} className="mx-auto text-[#00AEEF]"/>
       <p className="mt-2 text-sm font-bold text-[#17344C]">Load the live growth picture</p>
-      <p className="mx-auto mt-1 max-w-lg text-xs leading-5 text-slate-500">Refresh retrieves Vercel website and trial-page visitors, referring sites, plus trial bookings and new memberships from the TENROUNDS database.</p>
+      <p className="mx-auto mt-1 max-w-lg text-xs leading-5 text-slate-500">Choose a reporting period above to load website traffic, trial-page visitors, bookings and new memberships from their live sources.</p>
+      <button type="button" onClick={() => refresh()} disabled={loading} className="mt-4 rounded-xl bg-[#102A43] px-4 py-2.5 text-[11px] font-extrabold text-white disabled:opacity-50">{loading ? 'Loading…' : 'Load last 3 months'}</button>
     </div> : <>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400">
-        <span>{data.dateRange.startDate} to {data.dateRange.endDate} · South African time</span>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400">
+        <span>{data.dateRange.startDate} to {data.dateRange.endDate} · {data.dateRange.granularity} trend · South African time</span>
         <span>Updated {new Date(data.refreshedAt).toLocaleString('en-ZA')}</span>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2 xl:grid-cols-4">
@@ -103,61 +119,47 @@ export function GrowthOverview() {
       <div className="mt-4 grid gap-3 xl:grid-cols-[.82fr_1.18fr]">
         <div className="rounded-2xl border border-[#E5EDF2] p-4">
           <div className="flex items-center gap-2"><Search size={15} className="text-[#008FC4]"/><h3 className="text-sm font-black text-[#102A43]">Where visitors come from</h3></div>
-          <p className="mt-1 text-[10px] text-slate-500">Visitors grouped by referring website, not GA4 sessions.</p>
+          <p className="mt-1 text-[10px] text-slate-500">Referring websites over the selected period.</p>
           <div className="mt-4 space-y-3">
-            {data.channels.map((row) => <div key={row.channel}>
+            {(data.channels || []).map(row => <div key={row.channel}>
               <div className="mb-1 flex items-center justify-between gap-2 text-[10px]"><span className="font-bold text-[#17344C]">{row.channel}</span><span className="font-black tabular-nums text-[#102A43]">{fmt(row.visitors)} <span className="font-medium text-slate-400">visitors</span></span></div>
               <div className="h-2 overflow-hidden rounded-full bg-[#EDF2F6]"><div className="h-full rounded-full bg-[#00AEEF]" style={{width:`${row.visitors/maxChannel*100}%`}}/></div>
               <p className="mt-0.5 text-[8px] text-slate-400">{fmt(row.pageviews)} page views</p>
             </div>)}
             {!data.channels.length ? <p className="text-xs text-slate-500">No referrer rows were returned for this period.</p> : null}
           </div>
-          <p className="mt-3 border-t border-slate-100 pt-3 text-[9px] leading-4 text-slate-400">Google referrals are not the same as Google organic clicks. Organic clicks and impressions are measured separately in Search Console below. Referrer categories may overlap.</p>
+          <p className="mt-3 border-t border-slate-100 pt-3 text-[9px] leading-4 text-slate-400">Google referrals are not the same as Google organic clicks. Organic clicks and impressions are measured separately in Search Console. Some direct visits have no referrer.</p>
         </div>
 
         <div className="rounded-2xl border border-[#E5EDF2] p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-sm font-black text-[#102A43]">Month-by-month momentum</h3><p className="text-[10px] text-slate-500">Unique visitors per month, bookings and new members.</p></div></div>
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[450px] text-left text-[10px]">
-              <thead><tr className="border-b border-slate-100 text-[9px] font-black uppercase tracking-wider text-slate-400"><th className="pb-2">Month</th><th className="pb-2 text-right">Visitors</th><th className="pb-2 text-right">Trial page</th><th className="pb-2 text-right">Bookings</th><th className="pb-2 text-right">Members</th></tr></thead>
-              <tbody>{months.map(row=><tr key={row.month} onClick={()=>setSelectedMonth(row.month)} className={`cursor-pointer border-b border-slate-50 ${selectedMonth===row.month?'bg-[#F0FAFE]':''}`}>
-                <td className="py-2.5 font-extrabold text-[#17344C]">{new Date(row.month+'-01T00:00:00').toLocaleDateString('en-ZA',{month:'short',year:'numeric'})}</td>
-                <td className="py-2.5 text-right font-bold tabular-nums">{fmt(row.visitors)}</td><td className="py-2.5 text-right font-bold tabular-nums">{fmt(row.trialVisitors)}</td><td className="py-2.5 text-right font-bold tabular-nums">{fmt(row.bookings)}</td><td className="py-2.5 text-right font-bold tabular-nums">{fmt(row.members)}</td>
-              </tr>)}</tbody>
-            </table>
+          <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-sm font-black text-[#102A43]">The growth trend</h3><p className="text-[10px] text-slate-500">Grouped into {data.dateRange.granularity === 'day' ? 'daily' : data.dateRange.granularity === 'week' ? 'weekly' : 'monthly'} buckets for a readable comparison.</p></div><span className="text-[9px] font-bold text-slate-400">{trend.length} periods</span></div>
+          <div className="mt-4 space-y-2">
+            <div className="flex flex-wrap gap-3 text-[9px] font-semibold text-slate-500"><span className="flex items-center gap-1"><i className="size-2 rounded-sm bg-[#9CB8C9]"/> Website visitors</span><span className="flex items-center gap-1"><i className="size-2 rounded-sm bg-[#00AEEF]"/> Trial-page visitors</span></div>
+            <div className="flex h-32 items-end gap-1 border-b border-slate-100 pb-1">
+              {trend.map(row => <div key={row.bucket} title={`${labelFor(row.bucket,data.dateRange.granularity)}: ${row.visitors} website visitors · ${row.trialVisitors} trial-page visitors`} className="flex h-full min-w-0 flex-1 items-end justify-center gap-[2px]">
+                <div className="w-1/2 rounded-t bg-[#9CB8C9]" style={{height:`${Math.max(row.visitors ? 2 : 0,row.visitors/maxTraffic*100)}%`}}/>
+                <div className="w-1/2 rounded-t bg-[#00AEEF]" style={{height:`${Math.max(row.trialVisitors ? 2 : 0,row.trialVisitors/maxTraffic*100)}%`}}/>
+              </div>)}
+            </div>
           </div>
-          <p className="mt-2 text-[9px] text-slate-400">Select a month to inspect its daily trend. Monthly totals are queried directly from Vercel. Visitor IDs reset daily, so repeat visitors may be counted on different days.</p>
+          <div className="mt-4 space-y-2">
+            <div className="flex flex-wrap gap-3 text-[9px] font-semibold text-slate-500"><span className="flex items-center gap-1"><i className="size-2 rounded-sm bg-[#102A43]"/> Trials booked</span><span className="flex items-center gap-1"><i className="size-2 rounded-sm bg-emerald-500"/> New members</span></div>
+            <div className="flex h-24 items-end gap-1 border-b border-slate-100 pb-1">
+              {trend.map(row => <div key={row.bucket} title={`${labelFor(row.bucket,data.dateRange.granularity)}: ${row.bookings} bookings · ${row.members} new members`} className="flex h-full min-w-0 flex-1 items-end justify-center gap-[2px]">
+                <div className="w-1/2 rounded-t bg-[#102A43]" style={{height:`${Math.max(row.bookings ? 2 : 0,row.bookings/maxConversions*100)}%`}}/>
+                <div className="w-1/2 rounded-t bg-emerald-500" style={{height:`${Math.max(row.members ? 2 : 0,row.members/maxConversions*100)}%`}}/>
+              </div>)}
+            </div>
+          </div>
+          <div className="mt-2 flex justify-between text-[8px] text-slate-400"><span>{trend[0] ? labelFor(trend[0].bucket,data.dateRange.granularity) : ''}</span><span>{trend[Math.floor(trend.length/2)] ? labelFor(trend[Math.floor(trend.length/2)].bucket,data.dateRange.granularity) : ''}</span><span>{trend[trend.length-1] ? labelFor(trend[trend.length-1].bucket,data.dateRange.granularity) : ''}</span></div>
         </div>
       </div>
 
-      <div className="mt-3 rounded-2xl border border-[#CFE5EF] bg-[#F8FCFE] p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div><p className="text-[9px] font-black uppercase tracking-wider text-[#008FC4]">Daily performance</p><h3 className="text-sm font-black text-[#102A43]">{new Date((selectedMonth || data.dateRange.endDate.slice(0,7))+'-01T00:00:00').toLocaleDateString('en-ZA',{month:'long',year:'numeric'})}</h3></div>
-          <div className="flex flex-wrap gap-3 text-[9px] font-semibold text-slate-500"><span className="flex items-center gap-1"><i className="size-2 rounded-sm bg-[#9CB8C9]"/> Website visitors</span><span className="flex items-center gap-1"><i className="size-2 rounded-sm bg-[#00AEEF]"/> Trial-page visitors</span><span className="flex items-center gap-1"><i className="size-2 rounded-sm bg-[#102A43]"/> Trials booked</span><span className="flex items-center gap-1"><i className="size-2 rounded-sm bg-emerald-500"/> New members</span></div>
-        </div>
-        <div className="mt-4 grid grid-cols-2 gap-4">
-          <div><p className="mb-2 text-[9px] font-black uppercase tracking-wider text-slate-500">Traffic · daily visitors</p><div className="flex h-28 items-end gap-[3px]">
-            {selectedDays.map(day=><div key={day.date} title={`${day.date}: ${day.visitors} website visitors, ${day.trialVisitors} trial visitors`} className="flex h-full min-w-0 flex-1 items-end justify-center gap-[1px]">
-              <div className="w-1/2 rounded-t bg-[#9CB8C9]" style={{height:`${Math.max(day.visitors?2:0,day.visitors/maxTraffic*100)}%`}}/>
-              <div className="w-1/2 rounded-t bg-[#00AEEF]" style={{height:`${Math.max(day.trialVisitors?2:0,day.trialVisitors/maxTraffic*100)}%`}}/>
-            </div>)}
-          </div></div>
-          <div><p className="mb-2 text-[9px] font-black uppercase tracking-wider text-slate-500">Conversions · daily actions</p><div className="flex h-28 items-end gap-[3px]">
-            {selectedDays.map(day=><div key={day.date} title={`${day.date}: ${day.bookings} trials booked, ${day.members} new members`} className="flex h-full min-w-0 flex-1 items-end justify-center gap-[1px]">
-              <div className="w-1/2 rounded-t bg-[#102A43]" style={{height:`${Math.max(day.bookings?2:0,day.bookings/maxConversions*100)}%`}}/>
-              <div className="w-1/2 rounded-t bg-emerald-500" style={{height:`${Math.max(day.members?2:0,day.members/maxConversions*100)}%`}}/>
-            </div>)}
-          </div></div>
-        </div>
-        <div className="mt-1 flex justify-between text-[8px] text-slate-400"><span>{selectedDays[0]?.date.slice(8)}</span><span>{selectedDays[Math.floor(selectedDays.length/2)]?.date.slice(8)}</span><span>{selectedDays[selectedDays.length-1]?.date.slice(8)}</span></div>
-        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {[
-            ['Vercel visitors',selectedMonthSummary?.visitors || 0],
-            ['Monthly trial-page visitors',selectedMonthSummary?.trialVisitors || 0],
-            ['Trials booked',selectedMonthSummary?.bookings || 0],
-            ['New members',selectedMonthSummary?.members || 0],
-          ].map(([label,value])=><div key={label} className="rounded-xl bg-white p-2.5"><p className="text-[9px] text-slate-500">{label}</p><p className="text-lg font-black tabular-nums text-[#102A43]">{fmt(Number(value))}</p></div>)}
-        </div>
+      <div className="mt-3 overflow-x-auto rounded-2xl border border-[#E5EDF2]">
+        <table className="w-full min-w-[540px] text-left text-[10px]">
+          <thead className="bg-[#F4F8FA] text-[9px] font-black uppercase tracking-wider text-slate-500"><tr><th className="px-3 py-2.5">{data.dateRange.granularity === 'day' ? 'Day' : data.dateRange.granularity === 'week' ? 'Week commencing' : 'Month'}</th><th className="px-2 py-2.5 text-right">Visitors</th><th className="px-2 py-2.5 text-right">Trial page</th><th className="px-2 py-2.5 text-right">Bookings</th><th className="px-3 py-2.5 text-right">New members</th></tr></thead>
+          <tbody>{trend.map(row=><tr key={row.bucket} className="border-t border-slate-100"><td className="px-3 py-2.5 font-bold text-[#17344C]">{labelFor(row.bucket,data.dateRange.granularity)}</td><td className="px-2 py-2.5 text-right font-semibold tabular-nums">{fmt(row.visitors)}</td><td className="px-2 py-2.5 text-right font-semibold tabular-nums">{fmt(row.trialVisitors)}</td><td className="px-2 py-2.5 text-right font-semibold tabular-nums">{fmt(row.bookings)}</td><td className="px-3 py-2.5 text-right font-semibold tabular-nums">{fmt(row.members)}</td></tr>)}</tbody>
+        </table>
       </div>
       <div className="mt-3 rounded-xl bg-[#F4F8FA] p-3 text-[9px] leading-4 text-slate-500">{data.notes.join(' ')}</div>
     </>}
