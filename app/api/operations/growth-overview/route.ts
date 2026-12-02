@@ -12,7 +12,7 @@ const TEAM_ID = 'team_qi6ojsUiGfhb4tJghfTjsnIe'
 const FREE_TRIAL_FILTER = "requestPath eq '/free-trial'"
 
 type VisitCount = { visitors: number; pageviews: number }
-type DailyVisit = { timestamp?: string; visitors?: number; pageviews?: number }
+type AggregateRow = { timestamp?: string; visitors?: number; pageviews?: number }
 type ReferrerVisit = { referrerHostname?: string; visitors?: number; pageviews?: number; key?: string }
 
 function validDate(value: unknown): value is string {
@@ -20,14 +20,16 @@ function validDate(value: unknown): value is string {
   const date = new Date(value + 'T00:00:00Z')
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
 }
-
-function monthStart(value: string) { return value.slice(0, 7) + '-01' }
-function nextMonth(value: string) {
-  const date = new Date(monthStart(value) + 'T00:00:00Z')
-  date.setUTCMonth(date.getUTCMonth() + 1)
-  return date.toISOString().slice(0, 10)
-}
 function dateKey(value: Date | string) { return ymdInJohannesburg(new Date(value)) }
+function bucketKey(date: string, granularity: 'day' | 'week' | 'month') {
+  if (granularity === 'month') return date.slice(0, 7) + '-01'
+  if (granularity === 'week') {
+    const value = new Date(date + 'T12:00:00Z')
+    value.setUTCDate(value.getUTCDate() - ((value.getUTCDay() + 6) % 7))
+    return value.toISOString().slice(0, 10)
+  }
+  return date
+}
 
 async function vercelQuery<T>(endpoint: string, startDate: string, endDate: string, extra: Record<string, string> = {}) {
   const token = process.env.VERCEL_ANALYTICS_TOKEN
@@ -43,29 +45,22 @@ async function vercelQuery<T>(endpoint: string, startDate: string, endDate: stri
   if (!response.ok) throw new Error(body.error?.message || body.message || 'Vercel Web Analytics returned HTTP ' + response.status + '.')
   return body.data
 }
-
 async function visitCount(startDate: string, endDate: string, filter?: string): Promise<VisitCount> {
   const data = await vercelQuery<VisitCount>('visits/count', startDate, endDate, filter ? { filter } : {})
   const row = Array.isArray(data) ? data[0] : data
-  if (!row || typeof row.visitors !== 'number' || typeof row.pageviews !== 'number') {
-    throw new Error('Vercel Web Analytics returned an unexpected visitor-count response.')
-  }
+  if (!row || typeof row.visitors !== 'number' || typeof row.pageviews !== 'number') throw new Error('Vercel Web Analytics returned an unexpected visitor-count response.')
   return row
 }
-
-async function dailyVisits(startDate: string, endDate: string, filter?: string) {
-  const data = await vercelQuery<DailyVisit[]>('visits/aggregate', startDate, endDate, {
-    by: 'day',
-    ...(filter ? { filter } : {}),
-    limit: '100',
+async function visitTrend(startDate: string, endDate: string, granularity: 'day' | 'week' | 'month', filter?: string) {
+  const data = await vercelQuery<AggregateRow[]>('visits/aggregate', startDate, endDate, {
+    by: granularity, limit: '100', ...(filter ? { filter } : {}),
   })
   return (Array.isArray(data) ? data : []).map(row => ({
-    date: row.timestamp ? ymdInJohannesburg(new Date(row.timestamp)) : '',
+    bucket: row.timestamp ? bucketKey(ymdInJohannesburg(new Date(row.timestamp)), granularity) : '',
     visitors: Number(row.visitors || 0),
     pageviews: Number(row.pageviews || 0),
-  })).filter(row => row.date)
+  })).filter(row => row.bucket)
 }
-
 function classifyReferrer(hostname: string) {
   const host = hostname.toLowerCase().replace(/^www\./, '')
   if (!host || ['(direct)', 'direct', '(not set)', 'not set', '(none)'].includes(host)) return 'Direct'
@@ -76,128 +71,71 @@ function classifyReferrer(hostname: string) {
 
 export async function POST(request: Request) {
   if (!(await isOperationsAuthed())) return NextResponse.json({ error: 'Please sign in to Operations again.' }, { status: 401 })
-  let body: { startDate?: unknown; endDate?: unknown }
+  let body: { startDate?: unknown; endDate?: unknown; preset?: unknown }
   try { body = await request.json() } catch { return NextResponse.json({ error: 'Invalid reporting window.' }, { status: 400 }) }
-  const { startDate, endDate } = body
+  const { startDate, endDate, preset } = body
   if (!validDate(startDate) || !validDate(endDate) || startDate > endDate) return NextResponse.json({ error: 'Choose a valid reporting window.' }, { status: 400 })
-  const days = (Date.parse(endDate + 'T00:00:00Z') - Date.parse(startDate + 'T00:00:00Z')) / 86400000
-  if (days > 92) return NextResponse.json({ error: 'Choose a reporting window of 93 days or less.' }, { status: 400 })
+  const days = (Date.parse(endDate + 'T00:00:00Z') - Date.parse(startDate + 'T00:00:00Z')) / 86400000 + 1
+  if (days > 370) return NextResponse.json({ error: 'Choose a reporting window of 370 days or less.' }, { status: 400 })
+  // Vercel limits fine-grained daily analytics queries to 62 days. Coarsen the
+  // time bucket as the requested reporting window grows.
+  const granularity: 'day' | 'week' | 'month' = days <= 62 ? 'day' : days <= 190 ? 'week' : 'month'
 
   try {
-    const monthRanges: Array<{ month: string; startDate: string; endDate: string }> = []
-    for (let cursor = monthStart(startDate); cursor <= endDate; cursor = nextMonth(cursor)) {
-      const monthEnd = new Date(nextMonth(cursor) + 'T00:00:00Z')
-      monthEnd.setUTCDate(monthEnd.getUTCDate() - 1)
-      monthRanges.push({
-        month: cursor.slice(0, 7),
-        startDate: cursor < startDate ? startDate : cursor,
-        endDate: monthEnd.toISOString().slice(0, 10) > endDate ? endDate : monthEnd.toISOString().slice(0, 10),
-      })
-    }
-
-    const [website, trialPage, websiteDaily, trialDaily, referrers, bookings, signups, monthlyVisits] = await Promise.all([
+    const [website, trialPage, websiteTrend, trialTrend, referrers, bookings, signups] = await Promise.all([
       visitCount(startDate, endDate),
       visitCount(startDate, endDate, FREE_TRIAL_FILTER),
-      dailyVisits(startDate, endDate),
-      dailyVisits(startDate, endDate, FREE_TRIAL_FILTER),
+      visitTrend(startDate, endDate, granularity),
+      visitTrend(startDate, endDate, granularity, FREE_TRIAL_FILTER),
       vercelQuery<ReferrerVisit[]>('visits/aggregate', startDate, endDate, { by: 'referrerHostname', limit: '100' }),
       db.select().from(trialBookings),
       db.select().from(membershipSignups),
-      Promise.all(monthRanges.map(async range => {
-        const [site, trial] = await Promise.all([
-          visitCount(range.startDate, range.endDate),
-          visitCount(range.startDate, range.endDate, FREE_TRIAL_FILTER),
-        ])
-        return { month: range.month, visitors: site.visitors, pageviews: site.pageviews, trialVisitors: trial.visitors, trialPageviews: trial.pageviews }
-      })),
     ])
 
-    const dailyMap = new Map<string, { date: string; visitors: number; pageviews: number; trialVisitors: number; trialPageviews: number; bookings: number; members: number }>()
-    const ensure = (date: string) => {
-      if (!dailyMap.has(date)) dailyMap.set(date, { date, visitors: 0, pageviews: 0, trialVisitors: 0, trialPageviews: 0, bookings: 0, members: 0 })
-      return dailyMap.get(date)!
+    const trendMap = new Map<string, { bucket: string; visitors: number; pageviews: number; trialVisitors: number; trialPageviews: number; bookings: number; members: number }>()
+    const ensure = (bucket: string) => {
+      if (!trendMap.has(bucket)) trendMap.set(bucket, { bucket, visitors: 0, pageviews: 0, trialVisitors: 0, trialPageviews: 0, bookings: 0, members: 0 })
+      return trendMap.get(bucket)!
     }
-    for (const row of websiteDaily) {
-      const item = ensure(row.date)
-      item.visitors = row.visitors
-      item.pageviews = row.pageviews
+    for (const row of websiteTrend) {
+      const item = ensure(row.bucket); item.visitors = row.visitors; item.pageviews = row.pageviews
     }
-    for (const row of trialDaily) {
-      const item = ensure(row.date)
-      item.trialVisitors = row.visitors
-      item.trialPageviews = row.pageviews
+    for (const row of trialTrend) {
+      const item = ensure(row.bucket); item.trialVisitors = row.visitors; item.trialPageviews = row.pageviews
     }
     for (const booking of bookings) {
       const date = dateKey(booking.createdAt)
-      if (date >= startDate && date <= endDate) ensure(date).bookings += 1
+      if (date >= startDate && date <= endDate) ensure(bucketKey(date, granularity)).bookings += 1
     }
     for (const signup of signups) {
       const date = dateKey(signup.createdAt)
-      if (date >= startDate && date <= endDate) ensure(date).members += 1
+      if (date >= startDate && date <= endDate) ensure(bucketKey(date, granularity)).members += 1
     }
-    for (let cursor = new Date(startDate + 'T00:00:00Z'); cursor <= new Date(endDate + 'T00:00:00Z'); cursor.setUTCDate(cursor.getUTCDate() + 1)) {
-      ensure(cursor.toISOString().slice(0, 10))
-    }
-    const daily = [...dailyMap.values()].sort((a, b) => a.date.localeCompare(b.date))
-
-    const monthly = monthRanges.map(range => {
-      const traffic = monthlyVisits.find(row => row.month === range.month)
-      const monthBookings = bookings.filter(row => {
-        const date = dateKey(row.createdAt)
-        return date >= range.startDate && date <= range.endDate
-      }).length
-      const members = signups.filter(row => {
-        const date = dateKey(row.createdAt)
-        return date >= range.startDate && date <= range.endDate
-      }).length
-      return {
-        month: range.month,
-        visitors: traffic?.visitors || 0,
-        sessions: 0,
-        pageviews: traffic?.pageviews || 0,
-        trialVisitors: traffic?.trialVisitors || 0,
-        trialSessions: 0,
-        trialPageviews: traffic?.trialPageviews || 0,
-        bookings: monthBookings,
-        members,
-      }
-    })
+    const trend = [...trendMap.values()].sort((a, b) => a.bucket.localeCompare(b.bucket))
 
     const channelMap = new Map<string, { channel: string; visitors: number; pageviews: number }>()
     for (const row of (Array.isArray(referrers) ? referrers : [])) {
-      const hostname = row.referrerHostname || row.key || ''
-      const channel = classifyReferrer(hostname)
+      const channel = classifyReferrer(row.referrerHostname || row.key || '')
       const item = channelMap.get(channel) || { channel, visitors: 0, pageviews: 0 }
       item.visitors += Number(row.visitors || 0)
       item.pageviews += Number(row.pageviews || 0)
       channelMap.set(channel, item)
     }
     const channels = [...channelMap.values()].sort((a, b) => b.visitors - a.visitors)
+    const totalBookings = bookings.filter(row => { const date = dateKey(row.createdAt); return date >= startDate && date <= endDate }).length
+    const totalMembers = signups.filter(row => { const date = dateKey(row.createdAt); return date >= startDate && date <= endDate }).length
 
     return NextResponse.json({
       property: 'Vercel Web Analytics · production',
-      dateRange: { startDate, endDate },
+      dateRange: { startDate, endDate, preset: typeof preset === 'string' ? preset : 'custom', days, granularity },
       refreshedAt: new Date().toISOString(),
-      totals: {
-        visitors: website.visitors,
-        sessions: 0,
-        pageviews: website.pageviews,
-        trialVisitors: trialPage.visitors,
-        trialSessions: 0,
-        trialPageviews: trialPage.pageviews,
-        bookings: daily.reduce((sum, row) => sum + row.bookings, 0),
-        members: daily.reduce((sum, row) => sum + row.members, 0),
-      },
-      channels,
-      monthly,
-      daily,
+      totals: { visitors: website.visitors, pageviews: website.pageviews, trialVisitors: trialPage.visitors, trialPageviews: trialPage.pageviews, bookings: totalBookings, members: totalMembers },
+      channels, trend,
       notes: [
-        'Website visitors and free-trial page visitors are unique visitors reported by Vercel Web Analytics, not GA4 active users.',
-        'Monthly visitor counts are queried independently for each month. Do not add daily visitor counts to calculate monthly unique visitors because Vercel visitor identifiers reset daily.',
-        'Google, social and direct acquisition groups use referring hostnames. Referrer categories can overlap and may not cover visitors whose browser or privacy settings omit referrer information.',
-        'Google Search Console clicks are a separate organic-search measure and are not added to website visitors.',
-        'Trial bookings are counted on the booking record creation date, not the future appointment date.',
-        'New members are counted on the membership signup creation date.',
+        'Website and trial-page visitors are Vercel Web Analytics unique visitors for the selected period. Vercel visitor identifiers reset daily, so this is not a count of deduplicated people across the full period.',
+        'The trend uses daily buckets for up to 62 days, weekly buckets for 63–190 days, and monthly buckets for longer windows. Visitor counts in separate buckets are not additive unique people.',
+        'Trial bookings are counted on the booking record creation date, not the future appointment date. New members are counted on membership signup creation date.',
+        'Google, social and direct acquisition groups use referring hostnames. Google Search Console organic clicks are a separate measure; direct and privacy-stripped referrers may not always be identifiable.',
       ],
     })
   } catch (error) {
