@@ -132,7 +132,10 @@ export function GrowthOverview() {
         </div>
 
         <div className="rounded-2xl border border-[#E5EDF2] p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-sm font-black text-[#102A43]">The growth trend</h3><p className="text-[10px] text-slate-500">Grouped into {data.dateRange.granularity === 'day' ? 'daily' : data.dateRange.granularity === 'week' ? 'weekly' : 'monthly'} buckets for a readable comparison.</p></div><span className="text-[9px] font-bold text-slate-400">{trend.length} periods</span></div>
+          <div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="text-sm font-black text-[#102A43]">The growth trend</h3><p className="text-[10px] text-slate-500">Grouped into {data.dateRange.granularity === 'day' ? 'daily' : data.dateRange.granularity === 'week' ? 'weekly' : 'monthly'} buckets for a readable comparison.</p></div><span className="text-[9px] font-bold text-slate-400">{trend.length} periods</span></div>
+          <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Change reporting period">
+            {PRESETS.map(item => <button key={item.id} type="button" onClick={() => refresh(item.id)} disabled={loading} aria-pressed={preset === item.id} className={`rounded-full border px-2.5 py-1.5 text-[9px] font-extrabold transition ${preset === item.id ? 'border-[#102A43] bg-[#102A43] text-white' : 'border-[#DDE8EF] bg-white text-[#526779] hover:border-[#00AEEF] hover:text-[#0878EF]'} disabled:opacity-50`}>{item.label}</button>)}
+          </div>
           <div className="mt-4 space-y-2">
             <div className="flex flex-wrap gap-3 text-[9px] font-semibold text-slate-500"><span className="flex items-center gap-1"><i className="size-2 rounded-sm bg-[#9CB8C9]"/> Website visitors</span><span className="flex items-center gap-1"><i className="size-2 rounded-sm bg-[#00AEEF]"/> Trial-page visitors</span></div>
             <div className="flex h-32 items-end gap-1 border-b border-slate-100 pb-1">
