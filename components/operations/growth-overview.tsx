@@ -61,8 +61,8 @@ export function GrowthOverview() {
   const selectedMonthSummary = months.find(row => row.month === selectedMonth)
   const total = data?.totals
   const cards = [
-    { label: 'Website visitors', value: total?.visitors, detail: 'Vercel unique visitors', icon: Globe2 },
-    { label: 'Trial-page visitors', value: total?.trialVisitors, detail: 'Unique visitors to /free-trial', icon: MousePointerClick },
+    { label: 'Website visitors', value: total?.visitors, detail: 'Vercel visitors · privacy-safe daily IDs', icon: Globe2 },
+    { label: 'Trial-page visitors', value: total?.trialVisitors, detail: 'Vercel visitors to /free-trial', icon: MousePointerClick },
     { label: 'Trials booked', value: total?.bookings, detail: 'Counted on booking-created date', icon: CalendarCheck },
     { label: 'New members', value: total?.members, detail: 'Counted on signup-created date', icon: Users },
   ]
@@ -103,7 +103,7 @@ export function GrowthOverview() {
       <div className="mt-4 grid gap-3 xl:grid-cols-[.82fr_1.18fr]">
         <div className="rounded-2xl border border-[#E5EDF2] p-4">
           <div className="flex items-center gap-2"><Search size={15} className="text-[#008FC4]"/><h3 className="text-sm font-black text-[#102A43]">Where visitors come from</h3></div>
-          <p className="mt-1 text-[10px] text-slate-500">Actual visitors grouped by referring website, not GA4 sessions.</p>
+          <p className="mt-1 text-[10px] text-slate-500">Visitors grouped by referring website, not GA4 sessions.</p>
           <div className="mt-4 space-y-3">
             {data.channels.map((row) => <div key={row.channel}>
               <div className="mb-1 flex items-center justify-between gap-2 text-[10px]"><span className="font-bold text-[#17344C]">{row.channel}</span><span className="font-black tabular-nums text-[#102A43]">{fmt(row.visitors)} <span className="font-medium text-slate-400">visitors</span></span></div>
@@ -126,7 +126,7 @@ export function GrowthOverview() {
               </tr>)}</tbody>
             </table>
           </div>
-          <p className="mt-2 text-[9px] text-slate-400">Select a month to inspect its daily trend. Monthly visitors are queried as a unique monthly count, not summed from daily visitor counts.</p>
+          <p className="mt-2 text-[9px] text-slate-400">Select a month to inspect its daily trend. Monthly totals are queried directly from Vercel. Visitor IDs reset daily, so repeat visitors may be counted on different days.</p>
         </div>
       </div>
 
@@ -152,7 +152,7 @@ export function GrowthOverview() {
         <div className="mt-1 flex justify-between text-[8px] text-slate-400"><span>{selectedDays[0]?.date.slice(8)}</span><span>{selectedDays[Math.floor(selectedDays.length/2)]?.date.slice(8)}</span><span>{selectedDays[selectedDays.length-1]?.date.slice(8)}</span></div>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[
-            ['Monthly unique visitors',selectedMonthSummary?.visitors || 0],
+            ['Vercel visitors',selectedMonthSummary?.visitors || 0],
             ['Monthly trial-page visitors',selectedMonthSummary?.trialVisitors || 0],
             ['Trials booked',selectedMonthSummary?.bookings || 0],
             ['New members',selectedMonthSummary?.members || 0],
