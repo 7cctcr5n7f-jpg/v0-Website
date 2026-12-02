@@ -143,13 +143,13 @@ export async function POST(request: Request) {
     const monthlyMap = new Map<string, { month: string; visitors: number; sessions: number; pageviews: number; trialVisitors: number; trialSessions: number; trialPageviews: number; bookings: number; members: number }>()
     for (const row of siteMonthly) {
       const raw = row.dimensionValues?.[0]?.value || ''
-      if (!/^\\d{6}$/.test(raw)) continue
+      if (!/^\d{6}$/.test(raw)) continue
       const month = raw.slice(0,4) + '-' + raw.slice(4,6)
       monthlyMap.set(month, { month, visitors: Number(row.metricValues?.[0]?.value || 0), sessions: Number(row.metricValues?.[1]?.value || 0), pageviews: Number(row.metricValues?.[2]?.value || 0), trialVisitors: 0, trialSessions: 0, trialPageviews: 0, bookings: 0, members: 0 })
     }
     for (const row of trialMonthly) {
       const raw = row.dimensionValues?.[0]?.value || ''
-      if (!/^\\d{6}$/.test(raw)) continue
+      if (!/^\d{6}$/.test(raw)) continue
       const month = raw.slice(0,4) + '-' + raw.slice(4,6)
       const item = monthlyMap.get(month)
       if (item) {
