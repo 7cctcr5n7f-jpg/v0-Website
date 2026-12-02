@@ -16,7 +16,7 @@ type DailyVisit = { timestamp?: string; visitors?: number; pageviews?: number }
 type ReferrerVisit = { referrerHostname?: string; visitors?: number; pageviews?: number; key?: string }
 
 function validDate(value: unknown): value is string {
-  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
   const date = new Date(value + 'T00:00:00Z')
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
 }
@@ -67,10 +67,10 @@ async function dailyVisits(startDate: string, endDate: string, filter?: string) 
 }
 
 function classifyReferrer(hostname: string) {
-  const host = hostname.toLowerCase().replace(/^www\\./, '')
+  const host = hostname.toLowerCase().replace(/^www\./, '')
   if (!host || ['(direct)', 'direct', '(not set)', 'not set', '(none)'].includes(host)) return 'Direct'
   if (host.includes('google.')) return 'Google'
-  if (/(facebook|instagram|tiktok|linkedin|pinterest|twitter|youtube|threads|whatsapp)\\./.test(host) || host === 'x.com' || host.endsWith('.x.com')) return 'Social'
+  if (/(facebook|instagram|tiktok|linkedin|pinterest|twitter|youtube|threads|whatsapp)\./.test(host) || host === 'x.com' || host.endsWith('.x.com')) return 'Social'
   return 'Other referral'
 }
 
