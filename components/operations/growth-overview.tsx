@@ -138,21 +138,11 @@ export function GrowthOverview() {
           </div>
           <div className="mt-4 space-y-2">
             <div className="flex flex-wrap gap-3 text-[9px] font-semibold text-slate-500"><span className="flex items-center gap-1"><i className="size-2 rounded-sm bg-[#9CB8C9]"/> Website visitors</span><span className="flex items-center gap-1"><i className="size-2 rounded-sm bg-[#00AEEF]"/> Trial-page visitors</span></div>
-            <div className="flex h-32 items-end gap-1 border-b border-slate-100 pb-1">
-              {trend.map(row => <div key={row.bucket} title={`${labelFor(row.bucket,data.dateRange.granularity)}: ${row.visitors} website visitors · ${row.trialVisitors} trial-page visitors`} className="flex h-full min-w-0 flex-1 items-end justify-center gap-[2px]">
-                <div className="w-1/2 rounded-t bg-[#9CB8C9]" style={{height:`${Math.max(row.visitors ? 2 : 0,row.visitors/maxTraffic*100)}%`}}/>
-                <div className="w-1/2 rounded-t bg-[#00AEEF]" style={{height:`${Math.max(row.trialVisitors ? 2 : 0,row.trialVisitors/maxTraffic*100)}%`}}/>
-              </div>)}
-            </div>
+            <TrendChart rows={trend} granularity={data.dateRange.granularity} height={220} metrics={[{ key: 'visitors', label: 'Website visitors', color: '#9CB8C9' }, { key: 'trialVisitors', label: 'Trial-page visitors', color: '#00AEEF' }]} />
           </div>
           <div className="mt-4 space-y-2">
             <div className="flex flex-wrap gap-3 text-[9px] font-semibold text-slate-500"><span className="flex items-center gap-1"><i className="size-2 rounded-sm bg-[#102A43]"/> Trials booked</span><span className="flex items-center gap-1"><i className="size-2 rounded-sm bg-emerald-500"/> New members</span></div>
-            <div className="flex h-24 items-end gap-1 border-b border-slate-100 pb-1">
-              {trend.map(row => <div key={row.bucket} title={`${labelFor(row.bucket,data.dateRange.granularity)}: ${row.bookings} bookings · ${row.members} new members`} className="flex h-full min-w-0 flex-1 items-end justify-center gap-[2px]">
-                <div className="w-1/2 rounded-t bg-[#102A43]" style={{height:`${Math.max(row.bookings ? 2 : 0,row.bookings/maxConversions*100)}%`}}/>
-                <div className="w-1/2 rounded-t bg-emerald-500" style={{height:`${Math.max(row.members ? 2 : 0,row.members/maxConversions*100)}%`}}/>
-              </div>)}
-            </div>
+            <TrendChart rows={trend} granularity={data.dateRange.granularity} height={200} metrics={[{ key: 'bookings', label: 'Trials booked', color: '#102A43' }, { key: 'members', label: 'New members', color: '#10B981' }]} />
           </div>
           <div className="mt-2 grid gap-1 text-center text-[8px] font-semibold text-slate-400" style={{gridTemplateColumns:`repeat(${trend.length},minmax(0,1fr))`}}>{trend.map(row=><span key={row.bucket} className="min-w-0 truncate" title={labelFor(row.bucket,data.dateRange.granularity)}>{labelFor(row.bucket,data.dateRange.granularity)}</span>)}</div>
         </div>
@@ -171,14 +161,7 @@ export function GrowthOverview() {
             { key: 'members', label: 'New members', color: '#10B981', max: maxConversions, value: (row: Trend) => row.members },
           ].map(metric => <div key={metric.key} className="rounded-xl bg-[#F7FAFC] p-3">
             <div className="mb-3 flex items-center justify-between gap-2"><span className="text-[10px] font-black text-[#17344C]">{metric.label}</span><span className="text-[9px] text-slate-400">Trend</span></div>
-            <div className="flex h-24 items-end gap-[3px] border-b border-[#DDE8EF] pb-1">
-              {trend.map(row => <div key={row.bucket} className="group relative flex h-full min-w-0 flex-1 items-end justify-center" title={`${labelFor(row.bucket,data.dateRange.granularity)} · ${metric.label}: ${fmt(metric.value(row))}`}>
-                <div className="w-full max-w-7 rounded-t-sm transition-all" style={{height:`${Math.max(metric.value(row)>0?3:0,metric.value(row)/metric.max*100)}%`,backgroundColor:metric.color}}/>
-              </div>)}
-            </div>
-            <div className="mt-2 grid gap-0.5 text-center text-[7px] font-semibold text-slate-400" style={{gridTemplateColumns:`repeat(${trend.length},minmax(0,1fr))`}}>
-              {trend.map(row=><span key={row.bucket} className="min-w-0 truncate" title={labelFor(row.bucket,data.dateRange.granularity)}>{labelFor(row.bucket,data.dateRange.granularity)}</span>)}
-            </div>
+            <TrendChart rows={trend} granularity={data.dateRange.granularity} height={220} metrics={[{ key: metric.key as 'visitors' | 'trialVisitors' | 'bookings' | 'members', label: metric.label, color: metric.color }]} />
           </div>)}
         </div>
       </div>
