@@ -141,11 +141,18 @@ export async function POST(request: Request) {
     const daily = [...dailyMap.values()].sort((a, b) => a.date.localeCompare(b.date))
     const sum = (key: 'visitors' | 'sessions' | 'pageviews' | 'trialVisitors' | 'trialSessions' | 'trialPageviews' | 'bookings' | 'members') => daily.reduce((total, row) => total + row[key], 0)
     const monthlyMap = new Map<string, { month: string; visitors: number; sessions: number; pageviews: number; trialVisitors: number; trialSessions: number; trialPageviews: number; bookings: number; members: number }>()
+    for (let cursor = new Date(startDate.slice(0,7) + '-01T00:00:00Z'); cursor <= new Date(endDate.slice(0,7) + '-01T00:00:00Z'); cursor.setUTCMonth(cursor.getUTCMonth() + 1)) {
+      const month = cursor.toISOString().slice(0,7)
+      monthlyMap.set(month, { month, visitors: 0, sessions: 0, pageviews: 0, trialVisitors: 0, trialSessions: 0, trialPageviews: 0, bookings: 0, members: 0 })
+    }
     for (const row of siteMonthly) {
       const raw = row.dimensionValues?.[0]?.value || ''
       if (!/^\d{6}$/.test(raw)) continue
       const month = raw.slice(0,4) + '-' + raw.slice(4,6)
-      monthlyMap.set(month, { month, visitors: Number(row.metricValues?.[0]?.value || 0), sessions: Number(row.metricValues?.[1]?.value || 0), pageviews: Number(row.metricValues?.[2]?.value || 0), trialVisitors: 0, trialSessions: 0, trialPageviews: 0, bookings: 0, members: 0 })
+      const item = monthlyMap.get(month)!
+      item.visitors = Number(row.metricValues?.[0]?.value || 0)
+      item.sessions = Number(row.metricValues?.[1]?.value || 0)
+      item.pageviews = Number(row.metricValues?.[2]?.value || 0)
     }
     for (const row of trialMonthly) {
       const raw = row.dimensionValues?.[0]?.value || ''
