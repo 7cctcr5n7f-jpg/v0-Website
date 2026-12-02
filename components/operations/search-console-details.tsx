@@ -11,6 +11,7 @@ type Result = {
   totals: { clicks: number; impressions: number; ctr: number }
   pages: Row[]
   queries: Row[]
+  daily?: Array<{ date: string; clicks: number; impressions: number; ctr: number; position: number }>
   notes: string[]
 }
 
@@ -20,8 +21,7 @@ function isoDate(date: Date) {
 function defaultWindow() {
   const end = new Date()
   end.setDate(end.getDate() - 3)
-  const start = new Date(end)
-  start.setDate(start.getDate() - 27)
+  const start = new Date(end.getFullYear(), end.getMonth() - 2, 1)
   return { startDate: isoDate(start), endDate: isoDate(end) }
 }
 function number(value: number) { return new Intl.NumberFormat('en-ZA', { maximumFractionDigits: 0 }).format(value) }
@@ -66,7 +66,7 @@ export function SearchConsoleDetails() {
   return (
     <section className="rounded-[24px] border border-[#DDE8EF] bg-white p-4 shadow-[0_8px_28px_rgba(16,42,67,.035)] sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div><p className="text-[9px] font-black uppercase tracking-[.18em] text-[#008FC4]">04 / Organic search intelligence</p><h2 className="mt-1 text-lg font-black text-[#102A43]">What people search for, and which pages they find</h2><p className="mt-1 text-[10px] text-slate-500">Live Google Search Console page and query detail · last 28 complete days available</p></div>
+        <div><p className="text-[9px] font-black uppercase tracking-[.18em] text-[#008FC4]">04 / Organic search intelligence</p><h2 className="mt-1 text-lg font-black text-[#102A43]">What people search for, and which pages they find</h2><p className="mt-1 text-[10px] text-slate-500">Live Google Search Console page and query detail · current and previous months (final data)</p></div>
         <button type="button" onClick={refresh} disabled={loading} className="inline-flex items-center gap-2 rounded-xl bg-[#102A43] px-3.5 py-2.5 text-[10px] font-extrabold text-white disabled:opacity-60"><RefreshCw size={12} className={loading ? 'animate-spin' : ''}/>{loading ? 'Loading Search Console…' : 'Refresh Search Console'}</button>
       </div>
       {error ? <div role="alert" className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-[10px] leading-5 text-amber-950"><AlertTriangle size={14} className="mt-0.5 shrink-0"/><span>{error}</span></div> : null}
@@ -75,6 +75,26 @@ export function SearchConsoleDetails() {
           <div className="rounded-xl bg-[#F3F8FA] p-3"><p className="flex items-center gap-1 text-[9px] font-bold uppercase text-slate-500"><MousePointerClick size={11}/> Clicks</p><p className="mt-1 text-xl font-black text-[#102A43]">{number(result.totals.clicks)}</p></div>
           <div className="rounded-xl bg-[#F3F8FA] p-3"><p className="flex items-center gap-1 text-[9px] font-bold uppercase text-slate-500"><Eye size={11}/> Impressions</p><p className="mt-1 text-xl font-black text-[#102A43]">{number(result.totals.impressions)}</p></div>
           <div className="rounded-xl bg-[#F3F8FA] p-3"><p className="text-[9px] font-bold uppercase text-slate-500">CTR</p><p className="mt-1 text-xl font-black text-[#102A43]">{percent(result.totals.ctr)}</p></div>
+        </div>
+        <div className="mt-3 rounded-2xl border border-[#DDE8EF] bg-[#F8FBFC] p-3.5">
+          <div className="flex items-center justify-between gap-2"><div><p className="text-[9px] font-black uppercase tracking-wider text-[#008FC4]">Google organic trend</p><p className="text-[10px] text-slate-500">Daily clicks · completed Search Console data</p></div><span className="text-[9px] font-bold text-slate-400">{result.daily?.length || 0} days</span></div>
+          {result.daily?.length ? <div className="mt-3">
+            <div className="mb-3 grid grid-cols-3 gap-2">
+              {(() => {
+                const grouped = new Map<string, number>()
+                for (const day of result.daily || []) grouped.set(day.date.slice(0,7), (grouped.get(day.date.slice(0,7)) || 0) + day.clicks)
+                return [...grouped.entries()].map(([month, clicks]) => <div key={month} className="rounded-xl bg-white p-2.5">
+                  <p className="text-[9px] font-bold uppercase text-slate-400">{new Date(month + '-01T00:00:00').toLocaleDateString('en-ZA',{month:'short',year:'numeric'})}</p>
+                  <p className="mt-1 text-lg font-black tabular-nums text-[#102A43]">{number(clicks)}</p>
+                  <p className="text-[8px] text-slate-400">Google clicks</p>
+                </div>)
+              })()}
+            </div>
+            <div className="flex h-24 items-end gap-[3px]">
+              {(() => { const max = Math.max(1, ...result.daily.map(day => day.clicks)); return result.daily.map(day => <div key={day.date} title={day.date + ': ' + day.clicks + ' clicks · ' + number(day.impressions) + ' impressions'} className="flex min-w-0 flex-1 items-end"><div className="w-full rounded-t-sm bg-[#00AEEF] hover:bg-[#008FC4]" style={{height: Math.max(day.clicks ? 2 : 0, day.clicks / max * 92) + 'px'}} /></div>) })()}
+            </div>
+            <div className="mt-1 flex justify-between text-[8px] text-slate-400"><span>{result.daily[0]?.date}</span><span>{result.daily[Math.floor(result.daily.length / 2)]?.date}</span><span>{result.daily[result.daily.length - 1]?.date}</span></div>
+          </div> : <p className="mt-2 text-[10px] text-slate-500">No daily search rows were returned for this period.</p>}
         </div>
         <p className="mt-2 text-[9px] text-slate-400">{result.property} · {result.dateRange.startDate} to {result.dateRange.endDate} · refreshed {new Date(result.refreshedAt).toLocaleString('en-ZA')}</p>
         <div className="mt-4 grid gap-4 xl:grid-cols-2">{table('Top landing pages',result.pages,'page')}{table('Top Google search queries',result.queries,'query')}</div>
