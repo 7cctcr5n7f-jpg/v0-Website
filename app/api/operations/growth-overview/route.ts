@@ -45,7 +45,7 @@ async function vercelQuery<T>(endpoint: string, startDate: string, endDate: stri
 }
 
 async function visitCount(startDate: string, endDate: string, filter?: string): Promise<VisitCount> {
-  const data = await vercelQuery<VisitCount | VisitCount[]>('visits/count', startDate, endDate, filter ? { filter } : {})
+  const data = await vercelQuery<VisitCount>('visits/count', startDate, endDate, filter ? { filter } : {})
   const row = Array.isArray(data) ? data[0] : data
   if (!row || typeof row.visitors !== 'number' || typeof row.pageviews !== 'number') {
     throw new Error('Vercel Web Analytics returned an unexpected visitor-count response.')
@@ -70,7 +70,7 @@ function classifyReferrer(hostname: string) {
   const host = hostname.toLowerCase().replace(/^www\\./, '')
   if (!host || ['(direct)', 'direct', '(not set)', 'not set', '(none)'].includes(host)) return 'Direct'
   if (host.includes('google.')) return 'Google'
-  if (/(facebook|instagram|tiktok|linkedin|pinterest|twitter|x\\.com|youtube|threads|whatsapp)\\./.test(host)) return 'Social'
+  if (/(facebook|instagram|tiktok|linkedin|pinterest|twitter|youtube|threads|whatsapp)\\./.test(host) || host === 'x.com' || host.endsWith('.x.com')) return 'Social'
   return 'Other referral'
 }
 
