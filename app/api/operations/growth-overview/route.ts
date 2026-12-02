@@ -93,10 +93,12 @@ export async function POST(request: Request) {
       db.select().from(membershipSignups),
     ])
     const trialFilter = exactFilter('pagePath', '/free-trial')
-    const [siteDaily, trialDaily, channels] = await Promise.all([
+    const [siteDaily, trialDaily, channels, siteMonthly, trialMonthly] = await Promise.all([
       report(token, startDate, endDate, ['date'], ['activeUsers', 'sessions', 'screenPageViews']),
       report(token, startDate, endDate, ['date'], ['activeUsers', 'sessions', 'screenPageViews'], trialFilter),
       report(token, startDate, endDate, ['sessionDefaultChannelGroup'], ['sessions', 'activeUsers']),
+      report(token, startDate, endDate, ['yearMonth'], ['activeUsers', 'sessions', 'screenPageViews']),
+      report(token, startDate, endDate, ['yearMonth'], ['activeUsers', 'sessions', 'screenPageViews'], trialFilter),
     ])
 
     const dailyMap = new Map<string, { date: string; visitors: number; sessions: number; pageviews: number; trialVisitors: number; trialSessions: number; trialPageviews: number; bookings: number; members: number }>()
@@ -133,6 +135,38 @@ export async function POST(request: Request) {
 
     const daily = [...dailyMap.values()].sort((a, b) => a.date.localeCompare(b.date))
     const sum = (key: 'visitors' | 'sessions' | 'pageviews' | 'trialVisitors' | 'trialSessions' | 'trialPageviews' | 'bookings' | 'members') => daily.reduce((total, row) => total + row[key], 0)
+    const monthlyMap = new Map<string, { month: string; visitors: number; sessions: number; pageviews: number; trialVisitors: number; trialSessions: number; trialPageviews: number; bookings: number; members: number }>()
+    for (const row of siteMonthly) {
+      const raw = row.dimensionValues?.[0]?.value || ''
+      if (!/^\\d{6}$/.test(raw)) continue
+      const month = raw.slice(0,4) + '-' + raw.slice(4,6)
+      monthlyMap.set(month, { month, visitors: Number(row.metricValues?.[0]?.value || 0), sessions: Number(row.metricValues?.[1]?.value || 0), pageviews: Number(row.metricValues?.[2]?.value || 0), trialVisitors: 0, trialSessions: 0, trialPageviews: 0, bookings: 0, members: 0 })
+    }
+    for (const row of trialMonthly) {
+      const raw = row.dimensionValues?.[0]?.value || ''
+      if (!/^\\d{6}$/.test(raw)) continue
+      const month = raw.slice(0,4) + '-' + raw.slice(4,6)
+      const item = monthlyMap.get(month)
+      if (item) {
+        item.trialVisitors = Number(row.metricValues?.[0]?.value || 0)
+        item.trialSessions = Number(row.metricValues?.[1]?.value || 0)
+        item.trialPageviews = Number(row.metricValues?.[2]?.value || 0)
+      }
+    }
+    for (const row of bookings) {
+      const month = dateKey(row.createdAt).slice(0,7)
+      if (month >= startDate.slice(0,7) && month <= endDate.slice(0,7)) {
+        const item = monthlyMap.get(month)
+        if (item) item.bookings += 1
+      }
+    }
+    for (const row of signups) {
+      const month = dateKey(row.createdAt).slice(0,7)
+      if (month >= startDate.slice(0,7) && month <= endDate.slice(0,7)) {
+        const item = monthlyMap.get(month)
+        if (item) item.members += 1
+      }
+    }
     const channelRows = channels.map(row => ({
       channel: row.dimensionValues?.[0]?.value || 'Unassigned',
       sessions: Number(row.metricValues?.[0]?.value || 0),
@@ -149,6 +183,7 @@ export async function POST(request: Request) {
         bookings: sum('bookings'), members: sum('members'),
       },
       channels: channelRows,
+      monthly: [...monthlyMap.values()].sort((a, b) => a.month.localeCompare(b.month)),
       daily,
       notes: [
         'Website and trial-page visitors are GA4 active users, with consent and ad-blocker limitations.',
