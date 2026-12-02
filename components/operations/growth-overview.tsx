@@ -58,6 +58,7 @@ export function GrowthOverview() {
   const maxTraffic = Math.max(1, ...selectedDays.map(day => Math.max(day.visitors, day.trialVisitors)))
   const maxConversions = Math.max(1, ...selectedDays.map(day => Math.max(day.bookings, day.members)))
   const maxChannel = Math.max(1, ...(data?.channels || []).map(row => row.visitors))
+  const selectedMonthSummary = months.find(row => row.month === selectedMonth)
   const total = data?.totals
   const cards = [
     { label: 'Website visitors', value: total?.visitors, detail: 'Vercel unique visitors', icon: Globe2 },
@@ -151,10 +152,10 @@ export function GrowthOverview() {
         <div className="mt-1 flex justify-between text-[8px] text-slate-400"><span>{selectedDays[0]?.date.slice(8)}</span><span>{selectedDays[Math.floor(selectedDays.length/2)]?.date.slice(8)}</span><span>{selectedDays[selectedDays.length-1]?.date.slice(8)}</span></div>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[
-            ['Website visitors',selectedDays.reduce((n,d)=>n+d.visitors,0)],
-            ['Trial-page visitors',selectedDays.reduce((n,d)=>n+d.trialVisitors,0)],
-            ['Trials booked',selectedDays.reduce((n,d)=>n+d.bookings,0)],
-            ['New members',selectedDays.reduce((n,d)=>n+d.members,0)],
+            ['Monthly unique visitors',selectedMonthSummary?.visitors || 0],
+            ['Monthly trial-page visitors',selectedMonthSummary?.trialVisitors || 0],
+            ['Trials booked',selectedMonthSummary?.bookings || 0],
+            ['New members',selectedMonthSummary?.members || 0],
           ].map(([label,value])=><div key={label} className="rounded-xl bg-white p-2.5"><p className="text-[9px] text-slate-500">{label}</p><p className="text-lg font-black tabular-nums text-[#102A43]">{fmt(Number(value))}</p></div>)}
         </div>
       </div>
