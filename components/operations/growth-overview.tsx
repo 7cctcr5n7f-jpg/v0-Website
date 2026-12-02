@@ -43,6 +43,102 @@ function labelFor(bucket: string, granularity: 'day' | 'week' | 'month') {
   return date.toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 }
 
+
+type ChartMetric = {
+  key: 'visitors' | 'trialVisitors' | 'bookings' | 'members'
+  label: string
+  color: string
+}
+
+function TrendChart({
+  rows,
+  granularity,
+  height,
+  metrics,
+}: {
+  rows: Trend[]
+  granularity: 'day' | 'week' | 'month'
+  height: number
+  metrics: ChartMetric[]
+}) {
+  if (!rows.length) {
+    return <div className="flex items-center justify-center rounded-lg bg-[#F7FAFC] text-xs text-slate-400" style={{ height }}>No trend data for this period.</div>
+  }
+
+  const width = 1000
+  const left = 58
+  const right = 18
+  const top = 14
+  const bottom = 54
+  const plotWidth = width - left - right
+  const plotHeight = height - top - bottom
+  const maximum = Math.max(1, ...rows.flatMap(row => metrics.map(metric => row[metric.key])))
+  const step = Math.pow(10, Math.floor(Math.log10(maximum)))
+  const ceiling = Math.max(step, Math.ceil(maximum / step) * step)
+  const ticks = [0, 0.25, 0.5, 0.75, 1]
+  const groupWidth = plotWidth / rows.length
+  const barWidth = Math.max(3, Math.min(metrics.length === 1 ? 34 : 24, groupWidth * (metrics.length === 1 ? 0.58 : 0.32)))
+  const barGap = metrics.length > 1 ? Math.max(2, Math.min(8, groupWidth * 0.06)) : 0
+  const labelCount = Math.min(rows.length, granularity === 'day' ? 8 : 10)
+  const labelIndexes = new Set<number>()
+  if (labelCount === 1) labelIndexes.add(0)
+  else for (let i = 0; i < labelCount; i++) labelIndexes.add(Math.round(i * (rows.length - 1) / (labelCount - 1)))
+
+  const compact = (value: number) => value >= 1000
+    ? String(Number((value / 1000).toFixed(1))) + 'k'
+    : String(Math.round(value))
+
+  return <div className="w-full min-w-0 overflow-hidden">
+    <svg
+      role="img"
+      aria-label={metrics.map(metric => metric.label).join(' and ') + ' by ' + granularity}
+      viewBox={'0 0 ' + width + ' ' + height}
+      width="100%"
+      height={height}
+      preserveAspectRatio="none"
+      className="block w-full"
+    >
+      {ticks.map((fraction, index) => {
+        const y = top + plotHeight * (1 - fraction)
+        const value = ceiling * fraction
+        return <g key={index}>
+          <line x1={left} x2={width - right} y1={y} y2={y} stroke="#E7EEF3" strokeWidth="1" />
+          <text x={left - 10} y={y + 4} textAnchor="end" fill="#8293A1" fontSize="12">{compact(value)}</text>
+        </g>
+      })}
+      {rows.map((row, rowIndex) => {
+        const center = left + groupWidth * (rowIndex + 0.5)
+        const totalWidth = metrics.length * barWidth + (metrics.length - 1) * barGap
+        return <g key={row.bucket}>
+          {metrics.map((metric, metricIndex) => {
+            const value = row[metric.key]
+            const barHeight = value > 0 ? Math.max(2, (value / ceiling) * plotHeight) : 0
+            const x = center - totalWidth / 2 + metricIndex * (barWidth + barGap)
+            const y = top + plotHeight - barHeight
+            return <g key={metric.key}>
+              <title>{labelFor(row.bucket, granularity) + ' · ' + metric.label + ': ' + fmt(value)}</title>
+              <rect x={x} y={y} width={barWidth} height={barHeight} rx="4" fill={metric.color} />
+            </g>
+          })}
+        </g>
+      })}
+      {[...labelIndexes].sort((a, b) => a - b).map(index => {
+        const x = left + groupWidth * (index + 0.5)
+        const label = labelFor(rows[index].bucket, granularity)
+        return <text
+          key={rows[index].bucket}
+          x={x}
+          y={height - 9}
+          transform={'rotate(-32 ' + x + ' ' + (height - 9) + ')'}
+          textAnchor="end"
+          fill="#718393"
+          fontSize="12"
+        >{label}</text>
+      })}
+    </svg>
+  </div>
+}
+
 export function GrowthOverview() {
   const [data, setData] = useState<Payload | null>(null)
   const [loading, setLoading] = useState(false)
