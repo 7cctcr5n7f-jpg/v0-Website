@@ -77,9 +77,14 @@ export async function POST(request: Request) {
   if (!validDate(startDate) || !validDate(endDate) || startDate > endDate) return NextResponse.json({ error: 'Choose a valid reporting window.' }, { status: 400 })
   const days = (Date.parse(endDate + 'T00:00:00Z') - Date.parse(startDate + 'T00:00:00Z')) / 86400000 + 1
   if (days > 370) return NextResponse.json({ error: 'Choose a reporting window of 370 days or less.' }, { status: 400 })
-  // Vercel limits fine-grained daily analytics queries to 62 days. Coarsen the
-  // time bucket as the requested reporting window grows.
-  const granularity: 'day' | 'week' | 'month' = days <= 62 ? 'day' : days <= 190 ? 'week' : 'month'
+  // Keep the reporting grain tied to the selected preset, not just the
+  // number of days: daily for 7/30 days, weekly for 3 months, monthly for 6/12 months.
+  // This also keeps daily Vercel Analytics queries below its 62-day limit.
+  const granularity: 'day' | 'week' | 'month' =
+    preset === 'week' || preset === 'month' ? 'day'
+      : preset === '3months' ? 'week'
+        : preset === '6months' || preset === '12months' ? 'month'
+          : days <= 62 ? 'day' : days <= 190 ? 'week' : 'month'
 
   try {
     const [website, trialPage, websiteTrend, trialTrend, referrers, bookings, signups] = await Promise.all([
@@ -133,7 +138,7 @@ export async function POST(request: Request) {
       channels, trend,
       notes: [
         'Website and trial-page visitors are Vercel Web Analytics unique visitors for the selected period. Vercel visitor identifiers reset daily, so this is not a count of deduplicated people across the full period.',
-        'The trend uses daily buckets for up to 62 days, weekly buckets for 63–190 days, and monthly buckets for longer windows. Visitor counts in separate buckets are not additive unique people.',
+        'Trend grouping follows the selected preset: daily for last week and last month, weekly for 3 months, and monthly for 6 and 12 months. Visitor counts in separate buckets are not additive unique people.',
         'Trial bookings are counted on the booking record creation date, not the future appointment date. New members are counted on membership signup creation date.',
         'Google, social and direct acquisition groups use referring hostnames. Google Search Console organic clicks are a separate measure; direct and privacy-stripped referrers may not always be identifiable.',
       ],
