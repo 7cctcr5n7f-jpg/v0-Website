@@ -93,12 +93,14 @@ export async function POST(request: Request) {
       db.select().from(membershipSignups),
     ])
     const trialFilter = exactFilter('pagePath', '/free-trial')
-    const [siteDaily, trialDaily, channels, siteMonthly, trialMonthly] = await Promise.all([
+    const [siteDaily, trialDaily, channels, siteMonthly, trialMonthly, siteTotals, trialTotals] = await Promise.all([
       report(token, startDate, endDate, ['date'], ['activeUsers', 'sessions', 'screenPageViews']),
       report(token, startDate, endDate, ['date'], ['activeUsers', 'sessions', 'screenPageViews'], trialFilter),
       report(token, startDate, endDate, ['sessionDefaultChannelGroup'], ['sessions', 'activeUsers']),
       report(token, startDate, endDate, ['yearMonth'], ['activeUsers', 'sessions', 'screenPageViews']),
       report(token, startDate, endDate, ['yearMonth'], ['activeUsers', 'sessions', 'screenPageViews'], trialFilter),
+      report(token, startDate, endDate, [], ['activeUsers', 'sessions', 'screenPageViews']),
+      report(token, startDate, endDate, [], ['activeUsers', 'sessions', 'screenPageViews'], trialFilter),
     ])
 
     const dailyMap = new Map<string, { date: string; visitors: number; sessions: number; pageviews: number; trialVisitors: number; trialSessions: number; trialPageviews: number; bookings: number; members: number }>()
@@ -133,6 +135,9 @@ export async function POST(request: Request) {
       if (date >= startDate && date <= endDate) ensure(date).members += 1
     }
 
+    for (let cursor = new Date(startDate + 'T00:00:00Z'); cursor <= new Date(endDate + 'T00:00:00Z'); cursor.setUTCDate(cursor.getUTCDate() + 1)) {
+      ensure(cursor.toISOString().slice(0, 10))
+    }
     const daily = [...dailyMap.values()].sort((a, b) => a.date.localeCompare(b.date))
     const sum = (key: 'visitors' | 'sessions' | 'pageviews' | 'trialVisitors' | 'trialSessions' | 'trialPageviews' | 'bookings' | 'members') => daily.reduce((total, row) => total + row[key], 0)
     const monthlyMap = new Map<string, { month: string; visitors: number; sessions: number; pageviews: number; trialVisitors: number; trialSessions: number; trialPageviews: number; bookings: number; members: number }>()
@@ -178,8 +183,12 @@ export async function POST(request: Request) {
       dateRange: { startDate, endDate },
       refreshedAt: new Date().toISOString(),
       totals: {
-        visitors: sum('visitors'), sessions: sum('sessions'), pageviews: sum('pageviews'),
-        trialVisitors: sum('trialVisitors'), trialSessions: sum('trialSessions'), trialPageviews: sum('trialPageviews'),
+        visitors: Number(siteTotals[0]?.metricValues?.[0]?.value || 0),
+        sessions: Number(siteTotals[0]?.metricValues?.[1]?.value || 0),
+        pageviews: Number(siteTotals[0]?.metricValues?.[2]?.value || 0),
+        trialVisitors: Number(trialTotals[0]?.metricValues?.[0]?.value || 0),
+        trialSessions: Number(trialTotals[0]?.metricValues?.[1]?.value || 0),
+        trialPageviews: Number(trialTotals[0]?.metricValues?.[2]?.value || 0),
         bookings: sum('bookings'), members: sum('members'),
       },
       channels: channelRows,
