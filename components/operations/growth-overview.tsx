@@ -151,15 +151,33 @@ export function GrowthOverview() {
               </div>)}
             </div>
           </div>
-          <div className="mt-2 flex justify-between text-[8px] text-slate-400"><span>{trend[0] ? labelFor(trend[0].bucket,data.dateRange.granularity) : ''}</span><span>{trend[Math.floor(trend.length/2)] ? labelFor(trend[Math.floor(trend.length/2)].bucket,data.dateRange.granularity) : ''}</span><span>{trend[trend.length-1] ? labelFor(trend[trend.length-1].bucket,data.dateRange.granularity) : ''}</span></div>
+          <div className="mt-2 grid gap-1 text-center text-[8px] font-semibold text-slate-400" style={{gridTemplateColumns:`repeat(${trend.length},minmax(0,1fr))`}}>{trend.map(row=><span key={row.bucket} className="min-w-0 truncate" title={labelFor(row.bucket,data.dateRange.granularity)}>{labelFor(row.bucket,data.dateRange.granularity)}</span>)}</div>
         </div>
       </div>
 
-      <div className="mt-3 overflow-x-auto rounded-2xl border border-[#E5EDF2]">
-        <table className="w-full min-w-[540px] text-left text-[10px]">
-          <thead className="bg-[#F4F8FA] text-[9px] font-black uppercase tracking-wider text-slate-500"><tr><th className="px-3 py-2.5">{data.dateRange.granularity === 'day' ? 'Day' : data.dateRange.granularity === 'week' ? 'Week commencing' : 'Month'}</th><th className="px-2 py-2.5 text-right">Visitors</th><th className="px-2 py-2.5 text-right">Trial page</th><th className="px-2 py-2.5 text-right">Bookings</th><th className="px-3 py-2.5 text-right">New members</th></tr></thead>
-          <tbody>{trend.map(row=><tr key={row.bucket} className="border-t border-slate-100"><td className="px-3 py-2.5 font-bold text-[#17344C]">{labelFor(row.bucket,data.dateRange.granularity)}</td><td className="px-2 py-2.5 text-right font-semibold tabular-nums">{fmt(row.visitors)}</td><td className="px-2 py-2.5 text-right font-semibold tabular-nums">{fmt(row.trialVisitors)}</td><td className="px-2 py-2.5 text-right font-semibold tabular-nums">{fmt(row.bookings)}</td><td className="px-3 py-2.5 text-right font-semibold tabular-nums">{fmt(row.members)}</td></tr>)}</tbody>
-        </table>
+      <div className="mt-4 rounded-2xl border border-[#E5EDF2] p-4">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div><h3 className="text-sm font-black text-[#102A43]">Performance by {data.dateRange.granularity === 'day' ? 'day' : data.dateRange.granularity === 'week' ? 'week' : 'month'}</h3><p className="mt-1 text-[10px] text-slate-500">A visual comparison across every reporting period. Hover over a bar to see its exact count.</p></div>
+          <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">{trend.length} periods</span>
+        </div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          {[
+            { key: 'visitors', label: 'Website visitors', color: '#9CB8C9', max: maxTraffic, value: (row: Trend) => row.visitors },
+            { key: 'trialVisitors', label: 'Trial-page visitors', color: '#00AEEF', max: maxTraffic, value: (row: Trend) => row.trialVisitors },
+            { key: 'bookings', label: 'Trials booked', color: '#102A43', max: maxConversions, value: (row: Trend) => row.bookings },
+            { key: 'members', label: 'New members', color: '#10B981', max: maxConversions, value: (row: Trend) => row.members },
+          ].map(metric => <div key={metric.key} className="rounded-xl bg-[#F7FAFC] p-3">
+            <div className="mb-3 flex items-center justify-between gap-2"><span className="text-[10px] font-black text-[#17344C]">{metric.label}</span><span className="text-[9px] text-slate-400">Trend</span></div>
+            <div className="flex h-24 items-end gap-[3px] border-b border-[#DDE8EF] pb-1">
+              {trend.map(row => <div key={row.bucket} className="group relative flex h-full min-w-0 flex-1 items-end justify-center" title={`${labelFor(row.bucket,data.dateRange.granularity)} · ${metric.label}: ${fmt(metric.value(row))}`}>
+                <div className="w-full max-w-7 rounded-t-sm transition-all" style={{height:`${Math.max(metric.value(row)>0?3:0,metric.value(row)/metric.max*100)}%`,backgroundColor:metric.color}}/>
+              </div>)}
+            </div>
+            <div className="mt-2 grid gap-0.5 text-center text-[7px] font-semibold text-slate-400" style={{gridTemplateColumns:`repeat(${trend.length},minmax(0,1fr))`}}>
+              {trend.map(row=><span key={row.bucket} className="min-w-0 truncate" title={labelFor(row.bucket,data.dateRange.granularity)}>{labelFor(row.bucket,data.dateRange.granularity)}</span>)}
+            </div>
+          </div>)}
+        </div>
       </div>
       <div className="mt-3 rounded-xl bg-[#F4F8FA] p-3 text-[9px] leading-4 text-slate-500">{data.notes.join(' ')}</div>
     </>}
