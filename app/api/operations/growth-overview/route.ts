@@ -96,7 +96,7 @@ export async function POST(request: Request) {
     const [siteDaily, trialDaily, channels, siteMonthly, trialMonthly, siteTotals, trialTotals] = await Promise.all([
       report(token, startDate, endDate, ['date'], ['activeUsers', 'sessions', 'screenPageViews']),
       report(token, startDate, endDate, ['date'], ['activeUsers', 'sessions', 'screenPageViews'], trialFilter),
-      report(token, startDate, endDate, ['sessionDefaultChannelGroup'], ['sessions', 'activeUsers']),
+      report(token, startDate, endDate, ['sessionSourceMedium'], ['sessions', 'activeUsers']),
       report(token, startDate, endDate, ['yearMonth'], ['activeUsers', 'sessions', 'screenPageViews']),
       report(token, startDate, endDate, ['yearMonth'], ['activeUsers', 'sessions', 'screenPageViews'], trialFilter),
       report(token, startDate, endDate, [], ['activeUsers', 'sessions', 'screenPageViews']),
