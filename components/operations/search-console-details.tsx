@@ -11,6 +11,7 @@ type Result = {
   totals: { clicks: number; impressions: number; ctr: number }
   pages: Row[]
   queries: Row[]
+  daily?: Array<{ date: string; clicks: number; impressions: number; ctr: number; position: number }>
   notes: string[]
 }
 
@@ -75,6 +76,15 @@ export function SearchConsoleDetails() {
           <div className="rounded-xl bg-[#F3F8FA] p-3"><p className="flex items-center gap-1 text-[9px] font-bold uppercase text-slate-500"><MousePointerClick size={11}/> Clicks</p><p className="mt-1 text-xl font-black text-[#102A43]">{number(result.totals.clicks)}</p></div>
           <div className="rounded-xl bg-[#F3F8FA] p-3"><p className="flex items-center gap-1 text-[9px] font-bold uppercase text-slate-500"><Eye size={11}/> Impressions</p><p className="mt-1 text-xl font-black text-[#102A43]">{number(result.totals.impressions)}</p></div>
           <div className="rounded-xl bg-[#F3F8FA] p-3"><p className="text-[9px] font-bold uppercase text-slate-500">CTR</p><p className="mt-1 text-xl font-black text-[#102A43]">{percent(result.totals.ctr)}</p></div>
+        </div>
+        <div className="mt-3 rounded-2xl border border-[#DDE8EF] bg-[#F8FBFC] p-3.5">
+          <div className="flex items-center justify-between gap-2"><div><p className="text-[9px] font-black uppercase tracking-wider text-[#008FC4]">Google organic trend</p><p className="text-[10px] text-slate-500">Daily clicks · completed Search Console data</p></div><span className="text-[9px] font-bold text-slate-400">{result.daily?.length || 0} days</span></div>
+          {result.daily?.length ? <div className="mt-3">
+            <div className="flex h-24 items-end gap-[3px]">
+              {(() => { const max = Math.max(1, ...result.daily.map(day => day.clicks)); return result.daily.map(day => <div key={day.date} title={day.date + ': ' + day.clicks + ' clicks · ' + number(day.impressions) + ' impressions'} className="flex min-w-0 flex-1 items-end"><div className="w-full rounded-t-sm bg-[#00AEEF] hover:bg-[#008FC4]" style={{height: Math.max(day.clicks ? 2 : 0, day.clicks / max * 92) + 'px'}} /></div>) })()}
+            </div>
+            <div className="mt-1 flex justify-between text-[8px] text-slate-400"><span>{result.daily[0]?.date}</span><span>{result.daily[Math.floor(result.daily.length / 2)]?.date}</span><span>{result.daily[result.daily.length - 1]?.date}</span></div>
+          </div> : <p className="mt-2 text-[10px] text-slate-500">No daily search rows were returned for this period.</p>}
         </div>
         <p className="mt-2 text-[9px] text-slate-400">{result.property} · {result.dateRange.startDate} to {result.dateRange.endDate} · refreshed {new Date(result.refreshedAt).toLocaleString('en-ZA')}</p>
         <div className="mt-4 grid gap-4 xl:grid-cols-2">{table('Top landing pages',result.pages,'page')}{table('Top Google search queries',result.queries,'query')}</div>
