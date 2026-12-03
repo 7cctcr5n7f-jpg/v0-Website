@@ -25,11 +25,11 @@ import { applyMembershipPriceOverrides } from '@/lib/memberships'
 export const metadata: Metadata = {
   title: 'Gym Memberships & Pricing Pretoria East',
   description:
-    'Build your TENROUNDS membership in seconds. Anytime, Off-Peak and Pair-Up access from R650/month with 3, 6 and 12-month options. Boutique 30-minute HIIT gym in Garsfontein, Pretoria East.',
+    'Build your TENROUNDS membership in seconds. Flexible, Off-Peak and Pair-Up access from R650/month with 3, 6 and 12-month options. Boutique 30-minute HIIT gym in Garsfontein, Pretoria East.',
   alternates: { canonical: '/memberships' },
   openGraph: {
     title: 'Gym Memberships & Pricing | TENROUNDS Pretoria East',
-    description: 'Anytime, Off-Peak and Pair-Up memberships from R650/month. Transparent pricing, no lock-in pressure. Find your plan in 15 seconds.',
+    description: 'Flexible, Off-Peak and Pair-Up memberships from R650/month. Transparent pricing, no lock-in pressure. Find your plan in 15 seconds.',
     images: [{ url: '/hero-athlete.png', width: 1200, height: 630, alt: 'TENROUNDS gym memberships Pretoria East' }],
   },
   twitter: { card: 'summary_large_image', images: ['/hero-athlete.png'] },
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
 const benefits = [
   {
     icon: Users,
-    title: 'Trainer Support',
+    title: 'Coach Support',
     desc: 'Qualified coaches on the floor guiding and motivating you through every round.',
   },
   {

@@ -25,7 +25,7 @@ export function TestimonialsSection({
   compact?: boolean
 }) {
   return (
-    <section className={compact ? 'bg-background py-10 sm:py-12' : dark ? 'bg-charcoal py-20 lg:py-28' : 'bg-background py-20 lg:py-28'}>
+    <section className={compact ? 'bg-background py-10 sm:py-12' : dark ? 'bg-charcoal pt-[4.5rem] pb-20 sm:py-20 lg:py-28' : 'bg-background py-20 lg:py-28'}>
       <div className={`mx-auto px-5 lg:px-8 ${compact ? 'max-w-3xl' : 'max-w-7xl'}`}>
         <SectionHeading align="center" eyebrow={eyebrow} title={title} subtitle={subtitle} className="mx-auto" />
         {showRating && (

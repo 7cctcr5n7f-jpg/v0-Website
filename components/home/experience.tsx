@@ -9,15 +9,15 @@ const experiences = [
     label: 'Daily programme',
     title: 'A fresh workout every day',
     description: 'Different workouts every day. Just follow the screen and get moving.',
-    src: '/gallery/tenrounds-member-overhead-strength-exercise.png',
-    alt: 'A TENROUNDS member performing an overhead strength exercise during a workout',
+    src: '/gallery/tenrounds-coach-member-lunge-guidance.png',
+    alt: 'A TENROUNDS coach guiding a member through a dumbbell lunge',
     imageClass: 'object-top',
   },
   {
     number: '02',
     label: 'Coach-led',
     title: 'Coaching that comes to you',
-    description: 'Real trainers guide your form, motivate you and help you improve.',
+    description: 'Our coaches guide your form, motivate you and help you improve.',
     src: '/gallery/tenrounds-coach-member-bag-work.png',
     alt: 'A TENROUNDS coach assisting a member as she practises a punch on a heavy bag',
     imageClass: 'object-[50%_35%]',
@@ -27,8 +27,8 @@ const experiences = [
     label: 'Functional training',
     title: 'Full-body fitness',
     description: 'Strength, conditioning and functional movement in a workout built for your whole body.',
-    src: '/gallery/tenrounds-coach-member-dumbbell-conditioning.png',
-    alt: 'A TENROUNDS trainer coaching a member through a dumbbell floor exercise',
+    src: '/gallery/tenrounds-member-kettlebell-training.png',
+    alt: 'A TENROUNDS member training with a kettlebell in the studio',
     imageClass: 'object-center',
   },
   {
@@ -64,7 +64,7 @@ export function Experience() {
   return (
     <section
       id="experience"
-      className="relative scroll-mt-16 overflow-hidden bg-background pt-16 pb-10 sm:py-20 lg:py-28"
+      className="relative scroll-mt-16 overflow-hidden bg-background pt-14 pb-9 sm:py-20 lg:py-28"
     >
       <div
         aria-hidden="true"
@@ -82,7 +82,7 @@ export function Experience() {
             Your coach. <span className="text-neon-blue">Always there.</span>
           </h2>
           <p className="mt-4 max-w-3xl text-sm leading-relaxed text-light-grey sm:mt-5 sm:text-lg">
-            A different full-body workout every day. Your trainer guides you, tracks your effort and
+            A different full-body workout every day. Your coach guides you, tracks your effort and
             helps you get the most out of every session.
           </p>
         </div>

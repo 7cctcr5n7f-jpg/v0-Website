@@ -25,8 +25,8 @@ export type MembershipPriceOverrides = Partial<
 export const accessTiers: AccessTier[] = [
   {
     id: 'anytime',
-    name: 'Anytime Access',
-    tagline: 'Train whenever it suits you — full all-hours access.',
+    name: 'Flexible Access',
+    tagline: "Train whenever we're open. Choose the times that suit your routine.",
     icon: 'infinity',
     memberships: [
       {
@@ -84,8 +84,8 @@ export const accessTiers: AccessTier[] = [
     memberships: [
       {
         id: 'pairup-anytime',
-        name: 'Anytime Unlimited',
-        blurb: 'Two members, unlimited all-hours access.',
+        name: 'Flexible Unlimited',
+        blurb: 'Two members, unlimited sessions during opening hours.',
         prices: { 3: 1500, 6: 1200, 12: 1000 },
       },
       {

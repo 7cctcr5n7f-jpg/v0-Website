@@ -33,8 +33,8 @@ export function CoachesGrid({
     <section
       className={
         background === 'charcoal'
-          ? 'bg-charcoal py-24 lg:py-32'
-          : 'bg-background py-24 lg:py-32'
+          ? 'bg-charcoal py-20 lg:py-32'
+          : 'bg-background py-20 lg:py-32'
       }
     >
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
@@ -46,7 +46,7 @@ export function CoachesGrid({
           className={align === 'center' ? 'mx-auto' : undefined}
         />
 
-        <div className="mt-14 grid grid-cols-2 items-start gap-4 md:grid-cols-3 md:gap-5 lg:grid-cols-5">
+        <div className="mt-12 grid grid-cols-2 items-start gap-4 md:grid-cols-3 md:gap-5 lg:mt-14 lg:grid-cols-5">
           {coaches.map((member, i) => (
             <Reveal
               key={member.name}

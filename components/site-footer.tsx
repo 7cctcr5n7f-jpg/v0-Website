@@ -20,7 +20,7 @@ const linkGroups = [
     links: [
       { href: '/how-it-works', label: 'How It Works' },
       { href: '/about', label: 'About Us' },
-      { href: '/meet-the-team', label: 'Meet the Trainers' },
+      { href: '/meet-the-team', label: 'Meet the Coaches' },
       { href: '/corporate-wellness', label: 'Corporate Wellness' },
       { href: '/contact', label: 'Contact' },
     ],
