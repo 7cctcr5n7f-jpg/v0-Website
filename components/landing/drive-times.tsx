@@ -1,6 +1,7 @@
 import { Car } from 'lucide-react'
 import { SectionHeading } from '@/components/section-heading'
 import { Reveal } from '@/components/reveal'
+import { business } from '@/lib/business'
 
 const driveTimes = [
   { area: 'Woodhill', minutes: 5 },
@@ -22,10 +23,20 @@ export function DriveTimes() {
           subtitle="Making it easy to fit your workout into your day."
           className="mx-auto"
         />
+        <p className="mx-auto mt-3 max-w-2xl text-center text-xs leading-relaxed text-light-grey">
+          Approximate drive times only. Routes and actual travel times vary; these are not live traffic predictions.
+        </p>
         <div className="mt-10 grid grid-cols-2 gap-3 sm:mt-12 sm:gap-6 lg:grid-cols-3">
           {driveTimes.map((d, i) => (
             <Reveal key={d.area} delay={i * 70}>
-              <div className="glass flex items-center justify-between gap-3 rounded-2xl border border-steel p-5 transition-colors hover:border-neon-blue/50 sm:p-6">
+              <a
+                href={`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(`${d.area}, Pretoria, South Africa`)}&destination=${encodeURIComponent(`${business.address.street}, ${business.address.suburb}, ${business.address.city}, ${business.address.postalCode}`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-analytics-event="directions_click"
+                aria-label={`Get Google Maps directions from ${d.area} to TENROUNDS`}
+                className="glass flex min-h-20 items-center justify-between gap-3 rounded-2xl border border-steel p-5 transition-colors hover:border-neon-blue/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon-blue sm:p-6"
+              >
                 <div className="flex items-center gap-3">
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-cobalt/15 text-neon-blue">
                     <Car className="size-5" />
@@ -35,9 +46,9 @@ export function DriveTimes() {
                   </span>
                 </div>
                 <span className="font-display text-sm font-black uppercase tracking-tight text-neon-blue">
-                  {d.minutes} Min
+                  ~{d.minutes} Min
                 </span>
-              </div>
+              </a>
             </Reveal>
           ))}
         </div>

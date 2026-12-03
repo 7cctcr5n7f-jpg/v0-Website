@@ -11,7 +11,9 @@ const UPTIVO_LINK = 'https://uptivo.page.link/XX5n'
 // Send the member + TENROUNDS confirmation emails for a PAID session purchase,
 // with the signed agreement/receipt PDF attached. Best-effort: a failure here
 // must never roll back the payment.
-export async function sendSessionPurchaseEmails(s: SessionPurchase): Promise<void> {
+export async function sendSessionPurchaseEmails(
+  s: SessionPurchase,
+): Promise<{ memberConfirmationSent: boolean; businessNotificationSent: boolean }> {
   const fullName = `${s.firstName} ${s.surname}`
 
   let pdfBase64: string | null = null
@@ -31,8 +33,7 @@ export async function sendSessionPurchaseEmails(s: SessionPurchase): Promise<voi
       ? `${s.packQuantity} + ${s.bonusSessions} free = ${s.totalSessions} sessions`
       : `${s.packQuantity} session${s.packQuantity === 1 ? '' : 's'}`
 
-  // Email to the member.
-  await sendEmail({
+  const memberEmail = await sendEmail({
     to: s.email,
     subject: 'Your TENROUNDS Sessions Are Confirmed',
     replyTo: business.email,
@@ -57,9 +58,11 @@ Looking forward to seeing you!!!
 Kind regards,
 TENROUNDS Team`,
   })
+  if (!memberEmail.ok) {
+    console.error('[sessions] purchase paid but member confirmation email was not sent:', memberEmail.error)
+  }
 
-  // Email to TENROUNDS.
-  await sendEmail({
+  const businessEmail = await sendEmail({
     to: business.email,
     subject: 'New TENROUNDS Session Purchase',
     replyTo: s.email,
@@ -82,4 +85,12 @@ Emergency Contact: ${s.emergencyContactName} (${s.emergencyContactNumber})
 
 The signed agreement and receipt PDF is attached.`,
   })
+  if (!businessEmail.ok) {
+    console.error('[sessions] purchase paid but TENROUNDS notification email was not sent:', businessEmail.error)
+  }
+
+  return {
+    memberConfirmationSent: memberEmail.ok,
+    businessNotificationSent: businessEmail.ok,
+  }
 }

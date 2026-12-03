@@ -109,6 +109,65 @@
   }
 }
 
+@media (min-width: 375px) and (max-width: 639px) {
+  .difference-benefit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+  }
+}
+
+.coach-grid-fifth {
+  display: flex;
+  grid-column: span 2 / span 2;
+  justify-content: center;
+  padding-inline: 0.5rem;
+}
+
+.coach-grid-fifth > article {
+  flex: none;
+  width: 50%;
+}
+
+.membership-sticky-bar {
+  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+}
+
+.membership-sticky-content {
+  padding-right: 5rem;
+}
+
+@media (max-width: 1023px) {
+  body.membership-sticky-visible .whatsapp-float {
+    bottom: calc(5.25rem + env(safe-area-inset-bottom));
+  }
+
+  body.membership-summary-visible .whatsapp-float {
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(1rem);
+    visibility: hidden;
+  }
+
+  body.membership-controls-blocked .whatsapp-float {
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(1rem);
+    visibility: hidden;
+  }
+}
+
+@media (min-width: 768px) {
+  .coach-grid-fifth {
+    display: block;
+    grid-column: auto;
+    padding-inline: 0;
+  }
+
+  .coach-grid-fifth > article {
+    width: 100%;
+  }
+}
+
 @keyframes pulse-glow {
   0%,
   100% {
@@ -120,6 +179,25 @@
 }
 .animate-pulse-glow {
   animation: pulse-glow 4s ease-in-out infinite;
+}
+
+@keyframes membership-price-in {
+  from {
+    opacity: 0.65;
+    transform: translateY(3px);
+    text-shadow: 0 0 18px rgb(0 150 255 / 28%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    text-shadow: 0 0 0 rgb(0 150 255 / 0%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .membership-price-in {
+    animation: none;
+  }
 }
 
 @keyframes float-up {

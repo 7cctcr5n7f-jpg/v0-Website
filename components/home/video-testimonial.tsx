@@ -25,54 +25,46 @@ export function VideoTestimonial() {
   }
 
   return (
-    <div className="flex w-full flex-col items-center justify-center gap-4 rounded-2xl border border-steel bg-background p-6">
-      <p className="text-center font-display text-lg font-bold uppercase tracking-tight text-foreground">
-        Watch Izelle&apos;s Story
-      </p>
-
-      <div className="relative mx-auto aspect-[9/16] w-full max-w-[267px] overflow-hidden rounded-lg bg-charcoal">
-        {playing ? (
-          <video
-            ref={videoRef}
-            src="/testimonial-member.mp4"
-            poster="/izelle-theron-transformation.jpg"
-            controls
-            playsInline
-            preload="none"
-            className="absolute inset-0 size-full object-cover"
-          >
-            <track kind="captions" />
-          </video>
-        ) : (
-          <button
-            type="button"
-            onClick={handlePlay}
-            aria-label="Play Izelle's transformation testimonial video"
-            className="group absolute inset-0 size-full"
-          >
-            <Image
-              src="/izelle-theron-transformation.jpg"
-              alt="Izelle Theron, a TENROUNDS member who lost 15kg, before her video testimonial"
-              fill
-              sizes="267px"
-              className="object-cover object-top"
-            />
-            <span className="absolute inset-0 bg-black/30 transition-colors group-hover:bg-black/20" />
-            <span className="absolute left-1/2 top-1/2 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-neon-blue text-background shadow-lg transition-transform group-hover:scale-110">
-              <Play className="ml-1 size-7 fill-current" />
-            </span>
-          </button>
-        )}
-      </div>
-
-      <a
-        href="https://www.facebook.com/reel/913669278115712/"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="text-xs uppercase tracking-wider text-light-grey underline-offset-4 transition-colors hover:text-neon-blue hover:underline"
-      >
-        View original post
-      </a>
+    <div
+      className="relative w-full overflow-hidden rounded-xl border border-white/10 bg-black"
+      style={{ aspectRatio: playing ? '9 / 16' : '6 / 7' }}
+    >
+      {playing ? (
+        <video
+          ref={videoRef}
+          src="/testimonial-member.mp4"
+          poster="/izelle-testimonial-video-poster.jpg"
+          controls
+          playsInline
+          preload="none"
+          className="absolute inset-0 size-full object-cover"
+        >
+          <track kind="captions" />
+        </video>
+      ) : (
+        <button
+          type="button"
+          onClick={handlePlay}
+          aria-label="Watch Izelle's story"
+          className="group absolute inset-0 size-full"
+        >
+          <Image
+            src="/izelle-testimonial-video-poster.jpg"
+            alt=""
+            fill
+            sizes="(min-width: 768px) 220px, 100vw"
+            quality={90}
+            className="object-cover object-top"
+          />
+          <span className="absolute inset-0 bg-black/15 transition-colors group-hover:bg-black/5" />
+          <span className="absolute left-1/2 top-1/2 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/70 bg-cobalt text-white transition-transform group-hover:scale-110">
+            <Play className="ml-1 size-6 fill-current" />
+          </span>
+          <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-3 pb-3 pt-10 font-display text-xs font-bold uppercase tracking-wide text-white">
+            Watch Izelle&apos;s story
+          </span>
+        </button>
+      )}
     </div>
   )
 }

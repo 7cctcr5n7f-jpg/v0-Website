@@ -17,7 +17,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     <>
       <Navbar />
       {children}
-      <SiteFooter />
+      <SiteFooter showReviewsBadge={pathname !== '/free-trial'} />
       <WhatsAppFloat />
     </>
   )

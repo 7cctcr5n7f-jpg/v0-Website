@@ -21,14 +21,14 @@ const points = [
   },
   {
     icon: TrendingUp,
-    title: 'Measured Improves',
+    title: 'Measured Improvement',
     desc: 'When it is measured, it improves. Track effort and calories session after session.',
   },
 ]
 
 export function HeartRate() {
   return (
-    <section className="relative overflow-hidden bg-card py-24 lg:py-32">
+    <section id="heart-rate-monitoring" className="relative scroll-mt-20 overflow-hidden bg-card py-24 lg:py-32">
       {/* subtle pulse accent */}
       <div className="pointer-events-none absolute -right-24 top-1/4 size-96 rounded-full bg-cobalt/10 blur-3xl" />
 

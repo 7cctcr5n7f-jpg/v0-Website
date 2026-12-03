@@ -3,54 +3,54 @@ export type Testimonial = { quote: string; name: string; detail: string }
 
 export const generalFaqs: Faq[] = [
   {
-    question: 'Do I need to book a class?',
+    question: 'Do I need to be fit to start?',
     answer:
-      'Never. TENROUNDS has no class times. Walk in whenever it suits you between our opening hours and a coach will guide your 30-minute session.',
+      'No. TENROUNDS welcomes all fitness levels. Your workout is designed to challenge you at your own pace, and our trainers are there to guide you, help with your technique and support you throughout your session.',
   },
   {
-    question: 'Are the workouts suitable for beginners?',
+    question: 'Are beginners welcome?',
     answer:
-      'Absolutely. Every session is scaled to your level by a qualified coach, so first-timers and seasoned athletes train side by side safely.',
+      'Absolutely. You do not need boxing or gym experience to get started. Your coach will help you find your feet and work at a pace that feels right for you.',
   },
   {
-    question: 'How long is each workout?',
+    question: 'Do I need to book a session?',
     answer:
-      'Sessions are designed to be completed in 30 minutes — a full-body strength and cardio stimulus with zero wasted time.',
+      'No. TENROUNDS has no class times or session bookings. Walk in during opening hours and a coach will guide you through your 30-minute session.',
   },
   {
-    question: 'Where exactly are you located?',
+    question: 'Are the workouts different every day?',
     answer:
-      'We are at 649 Borzoi Street, Garsfontein, Pretoria East — minutes from Faerie Glen, Woodhill, Moreleta Park, Olympus and Boardwalk.',
+      'Yes. The workout changes daily, combining strength, cardio and conditioning across the studio stations so you have a fresh session to work through.',
+  },
+  {
+    question: 'Will a trainer help me?',
+    answer:
+      'Yes. A coach is on the floor to guide you through your workout, help with your technique and support you throughout your session.',
+  },
+  {
+    question: 'How long is a workout?',
+    answer:
+      'Each workout takes 30 minutes and follows 10 structured rounds, giving you a coached full-body session that fits into a busy day.',
+  },
+  {
+    question: 'What should I bring?',
+    answer:
+      'Bring comfortable training clothes, training shoes and a water bottle. We provide the workout equipment and coaching.',
+  },
+  {
+    question: 'What happens during my free trial?',
+    answer:
+      'Your free trial includes a coach-supported 30-minute session and a fitness assessment, so you can experience TENROUNDS before deciding whether to join.',
+  },
+  {
+    question: 'Can I train at any time?',
+    answer:
+      'It depends on your membership. Anytime and Pair-Up Anytime members can train during published opening hours. Off-Peak access is limited to 13:00–16:00 daily. The studio is closed on Sundays.',
   },
   {
     question: 'Can I freeze or cancel my membership?',
     answer:
-      'Yes. We offer flexible freeze options and clear cancellation terms depending on your plan length. Our team will walk you through it before you sign up.',
-  },
-  {
-    question: 'What is included in the free trial?',
-    answer:
-      'Your free trial includes a full coach-supported 30-minute session and a fitness assessment so you can experience TENROUNDS before committing.',
-  },
-  {
-    question: 'How is TENROUNDS different from a normal gym?',
-    answer:
-      'There are no class times and no crowded machine queues. You walk in, a coach guides you through a structured 30-minute, heart-rate-guided HIIT workout across our stations, including four boxing-inspired bag stations, and you are done. It is the efficiency of personal training with the energy of a group floor.',
-  },
-  {
-    question: 'What should I bring to my first session?',
-    answer:
-      'Just comfortable training clothes, training shoes and a water bottle. We provide the equipment and the coaching. If you are on a 6 or 12-month membership, your free TENROUNDS boxing gloves are included too.',
-  },
-  {
-    question: 'Do I need to be fit to start?',
-    answer:
-      'Not at all. Every workout is scaled to your current level by a qualified coach, so you train at the right intensity from day one and progress safely at your own pace.',
-  },
-  {
-    question: 'What are your opening hours?',
-    answer:
-      'We are open Monday to Friday from 05:00–10:00 and 13:00–19:00, and Saturdays from 07:00–10:00. We are closed on Sundays. Anytime access lets you train during all published opening hours, while Off-Peak access covers our quieter daytime window.',
+      'Freeze requests are not automatic; discuss them with our team and have any arrangement confirmed in writing. To cancel, send a written request. Notice periods and any cancellation charges are governed by your membership agreement and applicable consumer law, so ask our team to explain the terms before you sign.',
   },
 ]
 

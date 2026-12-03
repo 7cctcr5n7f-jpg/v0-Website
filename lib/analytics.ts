@@ -19,7 +19,27 @@ declare global {
 export const analyticsId = resolveMeasurementId(process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID)
 export const consentKey = 'tenrounds-analytics-consent'
 export const consentEvent = 'tenrounds:analytics-consent'
-const allowedPaths = [...publicSiteRoutes.map((route) => route.path), '/signup']
+const allowedPaths = [
+  ...publicSiteRoutes.map((route) => route.path),
+  '/signup',
+  '/about',
+  '/meet-the-team',
+  '/members',
+  '/corporate-enquiry',
+  '/30-minute-workout-pretoria-east',
+  '/kickboxing-classes-pretoria-east',
+  '/hiit-gym-garsfontein',
+  '/gym-near-woodhill',
+  '/gym-near-moreleta-park',
+  '/gym-near-faerie-glen',
+  '/group-fitness-classes-pretoria-east',
+  '/weight-loss-gym-pretoria-east',
+  '/boxing-fitness-pretoria-east',
+  '/gym-for-busy-professionals-pretoria-east',
+  '/buy-sessions',
+  '/buy-sessions/cancelled',
+  '/buy-sessions/success',
+]
 
 export function publicAnalyticsPath(pathname: string) {
   return analyticsPath(pathname, allowedPaths)

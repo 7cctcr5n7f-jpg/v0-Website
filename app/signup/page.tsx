@@ -57,8 +57,6 @@ export default async function SignupPage({
   const commitmentSaving = Math.max(0, baselineMonthly - pricing.listMonthly)
   const discountSaving = Math.max(0, pricing.listMonthly - monthlyFee)
   const monthlySaving = Math.max(0, baselineMonthly - monthlyFee)
-  const totalSaving = monthlySaving * contractLength
-
   const selection: Selection = {
     membershipId: resolvedMembership.id,
     membershipType: resolvedTier.name,
@@ -67,11 +65,9 @@ export default async function SignupPage({
     monthlyFee,
     totalContractValue,
     perMember: !!resolvedTier.perMember,
-    baselineMonthly,
     commitmentSaving,
     discountSaving,
     monthlySaving,
-    totalSaving,
     discountPercent: pricing.discountPercent,
   }
 

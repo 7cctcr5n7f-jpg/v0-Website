@@ -81,7 +81,7 @@ export default async function MembershipsPage() {
         compact
         eyebrow="Membership Finder"
         title="Build Your Membership"
-        description="Pick your access, your membership and your contract length. Your price updates instantly — find the right plan in under 15 seconds."
+        description="Choose how you train. Find the membership that fits your lifestyle."
         image="/strength-training.png"
         imageAlt="Athlete strength training at TENROUNDS"
       />

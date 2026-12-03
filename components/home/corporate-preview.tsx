@@ -4,24 +4,25 @@ import { ArrowRight, Building2, Users, Trophy } from 'lucide-react'
 import { Reveal } from '@/components/reveal'
 
 const points = [
-  { icon: Building2, label: 'Corporate memberships' },
+  { icon: Building2, label: 'Corporate membership packages' },
   { icon: Users, label: 'Team fitness challenges' },
-  { icon: Trophy, label: 'Workplace health initiatives' },
+  { icon: Trophy, label: 'Employee wellness programmes' },
 ]
 
 export function CorporatePreview() {
   return (
-    <section className="relative overflow-hidden bg-background py-24 lg:py-32">
+    <section id="corporate-wellness" className="relative scroll-mt-20 overflow-hidden bg-background py-24 lg:py-32">
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 lg:grid-cols-2 lg:px-8">
         <Reveal className="relative order-2 overflow-hidden rounded-2xl border border-steel lg:order-1">
           <Image
-            src="/community-members.png"
-            alt="Group of TENROUNDS members smiling together after a boxing workout"
-            width={800}
-            height={600}
-            className="h-full w-full object-cover"
+            src="/gallery/tenrounds-members-group-training-stations-floor.jpg"
+            alt="A coach supporting members as they train together on the TENROUNDS studio floor"
+            width={2000}
+            height={1000}
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            className="aspect-[2/1] h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-tr from-black/70 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-tr from-black/45 via-black/10 to-transparent" />
         </Reveal>
 
         <div className="order-1 lg:order-2">
@@ -50,10 +51,10 @@ export function CorporatePreview() {
           </ul>
 
           <Link
-            href="/corporate-wellness"
+            href="/corporate-enquiry"
             className="group mt-10 inline-flex items-center gap-2 rounded-md bg-cobalt px-7 py-3.5 text-sm font-bold uppercase tracking-wide text-accent-foreground transition-all hover:bg-neon-blue hover:blue-glow"
           >
-            Partner With TENROUNDS
+            Explore Corporate Wellness
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
           </Link>
         </div>

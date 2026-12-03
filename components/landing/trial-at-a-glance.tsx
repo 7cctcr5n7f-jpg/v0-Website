@@ -1,6 +1,7 @@
 import { Clock, Award, MapPin, Droplets, CreditCard, Smile } from 'lucide-react'
-import { SectionHeading } from '@/components/section-heading'
 import { Reveal } from '@/components/reveal'
+import { ContactAddressLink } from '@/components/contact-links'
+import { fullAddress } from '@/lib/business'
 
 const facts = [
   { icon: Clock, label: 'Workout', value: '30 minutes', detail: 'A complete coached session', span: false },
@@ -8,7 +9,7 @@ const facts = [
   { icon: Droplets, label: 'Bring along', value: 'Activewear + water', detail: 'That is all you need', span: false },
   { icon: CreditCard, label: 'Your first session', value: 'FREE · R0', detail: 'No payment details required', span: false },
   { icon: Smile, label: 'Commitment', value: 'Zero pressure', detail: 'Try us before you decide', span: false },
-  { icon: MapPin, label: 'Find us', value: '649 Borzoi Street, Garsfontein', detail: 'Pretoria East', span: true },
+  { icon: MapPin, label: 'Find us', value: fullAddress, detail: 'Pretoria East', span: true },
 ]
 
 export function TrialAtAGlance() {
@@ -44,9 +45,15 @@ export function TrialAtAGlance() {
                 </div>
                 <div className="mt-4 min-w-0">
                   <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-mid-grey sm:text-xs">{fact.label}</p>
-                  <p className="mt-1 font-display text-sm font-black uppercase leading-tight tracking-tight text-foreground sm:text-lg">
-                    {fact.value}
-                  </p>
+                  {fact.label === 'Find us' ? (
+                    <ContactAddressLink className="mt-1 block font-display text-sm font-black uppercase leading-tight tracking-tight text-foreground hover:text-neon-blue sm:text-lg">
+                      {fact.value}
+                    </ContactAddressLink>
+                  ) : (
+                    <p className="mt-1 font-display text-sm font-black uppercase leading-tight tracking-tight text-foreground sm:text-lg">
+                      {fact.value}
+                    </p>
+                  )}
                   <p className="mt-1 text-[11px] leading-snug text-light-grey sm:text-xs">{fact.detail}</p>
                 </div>
                 <span className="pointer-events-none absolute bottom-0 left-0 h-0.5 w-0 bg-neon-blue transition-all duration-300 group-hover:w-full" />
