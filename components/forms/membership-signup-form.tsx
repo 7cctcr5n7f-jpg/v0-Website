@@ -45,11 +45,9 @@ export type Selection = {
   perMember: boolean
   // Savings vs the entry-level 3-month rate (used to motivate, instead of
   // showing the full contract value).
-  baselineMonthly: number
   commitmentSaving: number // per month, from a longer commitment
   discountSaving: number // per month, from an active promo discount
   monthlySaving: number // per month, total
-  totalSaving: number // across the full contract
   discountPercent: number
 }
 
@@ -497,19 +495,17 @@ function SummaryCard({ selection }: { selection: Selection }) {
           </div>
         ))}
       </div>
-      {selection.totalSaving > 0 ? (
+      {selection.monthlySaving > 0 ? (
         <div className="bg-neon-green/10 px-5 py-4 ring-1 ring-inset ring-neon-green/40">
           <div className="flex items-center justify-between gap-3">
             <p className="font-display text-xs font-bold uppercase tracking-widest text-neon-green">You&apos;re Saving</p>
             <p className="font-display text-2xl font-black tracking-tight text-foreground text-glow">
-              {formatRand(selection.totalSaving)}
-              {selection.perMember ? <span className="ml-1 text-sm font-semibold text-light-grey">/ member</span> : null}
+              {formatRand(selection.monthlySaving)}
+              <span className="ml-1 text-sm font-semibold text-light-grey">
+                /mo{selection.perMember ? ' / member' : ''}
+              </span>
             </p>
           </div>
-          <p className="mt-0.5 text-right text-xs text-light-grey">
-            over your {selection.contractLength}-month term — {formatRand(selection.monthlySaving)}/mo vs the{' '}
-            {formatRand(selection.baselineMonthly)} 3-month rate
-          </p>
           {selection.commitmentSaving > 0 && selection.discountSaving > 0 ? (
             <div className="mt-3 space-y-1.5 border-t border-neon-green/20 pt-3">
               <div className="flex items-center justify-between text-sm">
