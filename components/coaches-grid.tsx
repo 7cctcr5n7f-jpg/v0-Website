@@ -1,3 +1,6 @@
+'use client'
+
+import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
@@ -12,6 +15,7 @@ type CoachesGridProps = {
   align?: 'left' | 'center'
   background?: 'background' | 'charcoal'
   cta?: { label: string; href: string }
+  closingLine?: string
 }
 
 export function CoachesGrid({
@@ -21,7 +25,10 @@ export function CoachesGrid({
   align = 'left',
   background = 'charcoal',
   cta,
+  closingLine,
 }: CoachesGridProps) {
+  const [expandedCoach, setExpandedCoach] = useState<string | null>(null)
+
   return (
     <section
       className={
@@ -39,59 +46,111 @@ export function CoachesGrid({
           className={align === 'center' ? 'mx-auto' : undefined}
         />
 
-        <div className="mt-14 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+        <div className="mt-14 grid grid-cols-2 items-start gap-4 md:grid-cols-3 md:gap-5 lg:grid-cols-5">
           {coaches.map((member, i) => (
-            <Reveal key={member.name} delay={i * 80}>
+            <Reveal
+              key={member.name}
+              delay={i * 80}
+              className={
+                i === coaches.length - 1 && coaches.length % 2 === 1
+                  ? 'coach-grid-fifth'
+                  : undefined
+              }
+            >
               <article
-                tabIndex={0}
-                aria-label={`${member.name}, ${member.role}`}
-                className="group relative aspect-[4/5] overflow-hidden rounded-2xl border border-steel outline-none transition-colors hover:border-neon-blue/60 focus-visible:border-neon-blue"
+                data-expanded={expandedCoach === member.name}
+                className="group relative overflow-hidden border border-steel bg-card outline-none transition-all duration-300 hover:border-neon-blue/60 hover:shadow-[0_0_18px_-8px_rgba(0,150,255,0.5)] focus-within:border-neon-blue data-[expanded=true]:border-neon-blue/60 data-[expanded=true]:shadow-[0_0_18px_-8px_rgba(0,150,255,0.5)]"
               >
-                <Image
-                  src={member.image || '/placeholder.svg'}
-                  alt={`${member.name}, ${member.role} at TENROUNDS`}
-                  width={400}
-                  height={500}
-                  className="h-full w-full object-cover object-top grayscale transition-all duration-500 group-hover:grayscale-0 group-hover:scale-105 group-focus:grayscale-0 group-focus:scale-105"
-                />
+                <div className="relative aspect-[4/5]">
+                  <button
+                    type="button"
+                    aria-label={`${expandedCoach === member.name ? 'Hide' : 'Show'} details for ${member.name}`}
+                    aria-expanded={expandedCoach === member.name}
+                    aria-controls={`coach-details-${i}`}
+                    onClick={() =>
+                      setExpandedCoach((current) =>
+                        current === member.name ? null : member.name,
+                      )
+                    }
+                    className="absolute inset-0 block size-full text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-neon-blue"
+                  >
+                    <Image
+                      src={member.image || '/placeholder.svg'}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1024px) 20vw, (min-width: 768px) 33vw, 50vw"
+                      quality={90}
+                      className="object-cover object-[50%_20%] grayscale brightness-110 contrast-105 transition-[filter,transform] duration-300 group-hover:brightness-115 group-hover:contrast-110 group-hover:scale-[1.03]"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-t from-black via-black/25 to-transparent"
+                    />
+                    <span className="absolute inset-x-3 bottom-3 transition-opacity duration-300 md:inset-x-4 md:bottom-4 md:group-hover:opacity-0 md:group-focus-within:opacity-0">
+                      <span className="block font-display text-sm font-bold uppercase leading-tight tracking-tight text-balance sm:text-base">
+                        {member.name}
+                      </span>
+                      <span className="mt-1 block text-[11px] font-semibold uppercase leading-snug tracking-wide text-neon-blue text-pretty sm:text-xs">
+                        {member.role}
+                      </span>
+                    </span>
+                  </button>
 
-                {/* persistent name plate — fades out on hover */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/25 to-transparent transition-opacity duration-500 group-hover:opacity-0 group-focus:opacity-0" />
-                <div className="absolute inset-x-4 bottom-4 transition-all duration-500 group-hover:translate-y-3 group-hover:opacity-0 group-focus:translate-y-3 group-focus:opacity-0">
-                  <p className="font-display text-base font-bold uppercase leading-tight tracking-tight text-balance">
-                    {member.name}
-                  </p>
-                  <p className="mt-1 text-[11px] font-semibold uppercase leading-snug tracking-wider text-neon-blue text-pretty">
-                    {member.role}
-                  </p>
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 hidden flex-col justify-end bg-gradient-to-t from-black via-black/90 to-black/45 p-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100 md:flex md:p-4"
+                  >
+                    <p className="font-display text-sm font-bold uppercase leading-tight tracking-tight text-balance">
+                      {member.name}
+                    </p>
+                    <p className="mt-0.5 text-[10px] font-semibold uppercase leading-snug tracking-wider text-neon-blue">
+                      {member.role}
+                    </p>
+                    <p className="mt-2 line-clamp-5 text-xs leading-relaxed text-light-grey text-pretty">
+                      {member.bio}
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {member.specialties.slice(0, 3).map((specialty) => (
+                        <span
+                          key={specialty}
+                          className="border border-steel/80 bg-charcoal/80 px-2 py-1 text-[9px] font-medium uppercase tracking-wide text-light-grey"
+                        >
+                          {specialty}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
                 </div>
 
-                {/* detail panel — slides up + fades in on hover/focus */}
-                <div className="absolute inset-0 flex translate-y-6 flex-col justify-end bg-gradient-to-t from-black via-black/90 to-black/45 p-4 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus:translate-y-0 group-focus:opacity-100">
-                  <p className="font-display text-sm font-bold uppercase leading-tight tracking-tight text-balance">
-                    {member.name}
-                  </p>
-                  <p className="mt-0.5 text-[10px] font-semibold uppercase leading-snug tracking-wider text-neon-blue">
-                    {member.role}
-                  </p>
-                  <p className="mt-2 line-clamp-5 text-[11px] leading-relaxed text-light-grey text-pretty">
+                <div
+                  id={`coach-details-${i}`}
+                  hidden={expandedCoach !== member.name}
+                  className="border-t border-steel/80 p-3"
+                >
+                  <p className="text-xs leading-relaxed text-light-grey text-pretty">
                     {member.bio}
                   </p>
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {member.specialties.map((s) => (
-                      <span
-                        key={s}
-                        className="rounded-full border border-steel/80 bg-charcoal/80 px-2 py-1 text-[9px] font-medium uppercase tracking-wide text-light-grey"
+                  <ul className="mt-3 flex flex-wrap gap-1.5">
+                    {member.specialties.slice(0, 3).map((specialty) => (
+                      <li
+                        key={specialty}
+                        className="border border-steel/80 bg-charcoal/80 px-2 py-1 text-[9px] font-medium uppercase tracking-wide text-light-grey"
                       >
-                        {s}
-                      </span>
+                        {specialty}
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
               </article>
             </Reveal>
           ))}
         </div>
+
+        {closingLine && (
+          <p className="mt-10 text-center font-display text-sm font-semibold uppercase tracking-[0.12em] text-light-grey sm:text-base">
+            {closingLine}
+          </p>
+        )}
 
         {cta && (
           <div className={align === 'center' ? 'mt-12 text-center' : 'mt-12'}>

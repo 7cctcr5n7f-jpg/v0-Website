@@ -11,7 +11,9 @@ const WEEKDAY_AFTERNOON = [
 ]
 const SATURDAY = ['07:00', '07:30', '08:00', '08:30', '09:00', '09:30']
 
-export type SlotGroup = { label: string; slots: string[] }
+export type SlotGroup = { label: 'Morning' | 'Afternoon / Evening'; slots: string[] }
+
+const TIME_ZONE = 'Africa/Johannesburg'
 
 // Returns grouped slots for a given JS day index (Date.getDay()).
 export function slotGroupsForDay(day: number): SlotGroup[] {
@@ -41,9 +43,39 @@ export function slotToMinutes(time: string): number {
 
 // Local 'YYYY-MM-DD' for today.
 export function todayDateString(): string {
-  const d = new Date()
+  return dateStringInJohannesburg(new Date())
+}
+
+export function dateStringInJohannesburg(date: Date): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date)
+  const value = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value ?? ''
+  return `${value('year')}-${value('month')}-${value('day')}`
+}
+
+export function minutesSinceMidnightInJohannesburg(date: Date): number {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: TIME_ZONE,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(date)
+  const value = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((part) => part.type === type)?.value ?? 0)
+  return value('hour') * 60 + value('minute')
+}
+
+export function addDaysToDateString(dateStr: string, days: number): string {
+  const date = parseDateString(dateStr)
+  if (!date) return ''
+  date.setDate(date.getDate() + days)
   const pad = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
 // Parse a 'YYYY-MM-DD' string into a Date at local midnight (avoids TZ drift).
@@ -51,17 +83,24 @@ export function parseDateString(dateStr: string): Date | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr)
   if (!m) return null
   const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
-  return Number.isNaN(d.getTime()) ? null : d
+  if (
+    Number.isNaN(d.getTime()) ||
+    d.getFullYear() !== Number(m[1]) ||
+    d.getMonth() !== Number(m[2]) - 1 ||
+    d.getDate() !== Number(m[3])
+  ) return null
+  return d
 }
 
 // Format 'YYYY-MM-DD' into a friendly display like "Monday, 3 June 2026".
 export function formatDateLong(dateStr: string): string {
   const d = parseDateString(dateStr)
   if (!d) return dateStr
-  return d.toLocaleDateString('en-ZA', {
+  return new Date(`${dateStr}T12:00:00+02:00`).toLocaleDateString('en-ZA', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
     year: 'numeric',
+    timeZone: TIME_ZONE,
   })
 }

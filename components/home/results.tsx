@@ -1,117 +1,86 @@
 import Image from 'next/image'
-import { Star } from 'lucide-react'
+import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
 import { SectionHeading } from '@/components/section-heading'
 import { Reveal } from '@/components/reveal'
-import { Counter } from '@/components/counter'
 import { VideoTestimonial } from '@/components/home/video-testimonial'
-
-const stats = [
-  { to: 30, suffix: ' MIN', label: 'Average session' },
-  { to: 10, suffix: ' ROUNDS', label: 'Structured rotating exercises' },
-  { to: 6, suffix: ' DAYS', label: 'Train on your schedule' },
-  { to: 1, suffix: ' GOAL', label: 'Become stronger, fitter and healthier' },
-]
-
-const testimonials = [
-  {
-    quote:
-      'Words can’t fully describe the experience at 10 Rounds; it is the best gym I have ever joined. There is always a minimum of three trainers on the floor to assist you — that personal training experience for a fraction of the cost.',
-    name: 'T Africa OHS Specialists',
-    role: 'Google review',
-  },
-  {
-    quote:
-      'Wow wow wow, what a beautiful find 10rounds has been. Sessions are always fun, different and challenging. Trainers are ALWAYS interactive and so happy to see you when you walk through the doors.',
-    name: 'Taryn Marshall',
-    role: 'Local Guide · Google review',
-  },
-  {
-    quote:
-      'Love love love die work-outs en die energie. Dit voel konstant of mens ’n personal trainer het. Mens raak ook nooit bored nie omdat die oefeninge heeltyd verander. Ek sal TENROUNDS vir almal aanbeveel.',
-    name: 'Mariska Grobler',
-    role: 'Google review',
-  },
-]
 
 export function Results() {
   return (
-    <section className="relative overflow-hidden bg-charcoal py-24 lg:py-32">
-      <div className="mx-auto max-w-7xl px-5 lg:px-8">
+    <section
+      id="member-stories"
+      className="relative overflow-hidden bg-charcoal pt-12 pb-20 sm:py-20 lg:py-28"
+    >
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-96 bg-[radial-gradient(ellipse_at_50%_0%,rgba(0,71,255,0.12),transparent_70%)]" />
+
+      <div className="relative mx-auto max-w-7xl px-5 lg:px-8">
         <SectionHeading
-          eyebrow="Results"
-          title="Real Members. Real Results."
-          description="The numbers speak, but the people speak louder. This is what consistent, coach-supported training delivers."
+          eyebrow="Member stories"
+          title="Progress, One Round At A Time"
+          description="Real people. Real progress. Real experiences from members who have made TENROUNDS part of their routine."
         />
 
-        {/* stats */}
-        <div className="mt-14 grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {stats.map((s, i) => (
-            <Reveal key={s.label} delay={i * 80}>
-              <div className="rounded-xl border border-steel bg-background p-6 text-center">
-                <p className="whitespace-nowrap font-display text-2xl font-black uppercase text-neon-blue text-glow sm:text-3xl lg:text-4xl">
-                  <Counter to={s.to} suffix={s.suffix} />
-                </p>
-                <p className="mt-2 text-xs uppercase tracking-wider text-light-grey">
-                  {s.label}
-                </p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-
-        {/* featured transformation: photo + video story side by side */}
-        <div className="mt-16 grid items-stretch gap-6 lg:grid-cols-2">
-          <Reveal className="group relative overflow-hidden rounded-2xl border border-steel">
-            <Image
-              src="/izelle-theron-transformation.jpg"
-              alt="Izelle Theron, TENROUNDS member who lost 15kg"
-              width={720}
-              height={1280}
-              className="h-full max-h-[520px] w-full object-cover object-top"
-            />
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/60 to-transparent p-6">
-              <span className="inline-flex items-center rounded-full bg-neon-blue px-3 py-1 font-display text-sm font-black uppercase tracking-wide text-background">
-                -15kg
-              </span>
-              <p className="mt-3 font-display text-2xl font-extrabold uppercase">
-                Izelle Theron
-              </p>
-              <p className="mt-1 max-w-sm text-sm text-light-grey">
-                Down 15kg with consistent, coach-supported training.
-              </p>
+        <Reveal className="mt-10 sm:mt-14">
+          <article className="overflow-hidden rounded-2xl border border-white/10 bg-[#090b10] md:grid md:grid-cols-[0.8fr_1.2fr]">
+            <div className="relative min-w-0 bg-[#07090e]">
+              <Image
+                src="/izelle-theron-transformation.jpg"
+                alt="Izelle Theron smiling, pictured in her TENROUNDS member success story"
+                width={720}
+                height={1280}
+                sizes="(min-width: 768px) 36vw, 100vw"
+                className="h-auto w-full object-contain"
+              />
             </div>
-          </Reveal>
 
-          {/* self-hosted video testimonial — no Facebook dependency */}
-          <Reveal>
-            <VideoTestimonial />
-          </Reveal>
-        </div>
+            <div className="flex min-w-0 flex-col justify-center p-5 sm:p-8 lg:p-10">
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-neon-blue sm:text-xs">
+                Member success story
+              </p>
+              <h3 className="mt-2 font-display text-2xl font-black uppercase leading-tight tracking-tight text-white sm:text-3xl lg:text-4xl">
+                Izelle Theron
+              </h3>
+              <p className="mt-4 inline-flex w-fit items-baseline gap-2 border-l-2 border-neon-blue bg-cobalt/10 px-4 py-2">
+                <span className="font-display text-3xl font-black uppercase leading-none text-neon-blue sm:text-4xl">
+                  15 KG
+                </span>
+                <span className="text-xs font-bold uppercase tracking-[0.12em] text-white sm:text-sm">
+                  lost
+                </span>
+              </p>
+              <p className="mt-4 max-w-xl text-sm leading-relaxed text-light-grey sm:text-base">
+                Through consistency, determination and the support of her TENROUNDS coaches, Izelle
+                has achieved an incredible 15kg transformation.
+              </p>
 
-        {/* member reviews — swipeable carousel on mobile, grid on desktop */}
-        <div className="-mx-5 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
-          {testimonials.map((t, i) => (
-            <Reveal key={t.name} delay={i * 100} className="w-[82%] shrink-0 snap-center md:w-auto md:shrink">
-              <figure className="flex h-full flex-col rounded-xl border border-steel bg-background p-6">
-                <div className="flex gap-1 text-neon-blue">
-                  {Array.from({ length: 5 }).map((_, idx) => (
-                    <Star key={idx} className="size-4 fill-current" />
-                  ))}
-                </div>
-                <blockquote className="mt-3 flex-1 text-pretty text-sm leading-relaxed text-foreground">
-                  &ldquo;{t.quote}&rdquo;
-                </blockquote>
-                <figcaption className="mt-4 text-sm">
-                  <span className="font-semibold text-foreground">{t.name}</span>
-                  <span className="text-light-grey"> &middot; {t.role}</span>
-                </figcaption>
-              </figure>
-            </Reveal>
-          ))}
+              <div className="mt-6 border-t border-white/10 pt-5">
+                <p className="mb-3 text-xs leading-relaxed text-light-grey sm:text-sm">
+                  Hear Izelle&apos;s story in her own words.
+                </p>
+                <VideoTestimonial />
+              </div>
+            </div>
+          </article>
+        </Reveal>
+
+        <div className="mt-8 flex flex-col gap-4 border-t border-white/10 pt-6 sm:mt-10 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="font-display text-xl font-black uppercase tracking-tight text-white sm:text-2xl">
+              Your story starts here.
+            </h3>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-light-grey">
+              Your first workout is on us. Come and experience TENROUNDS for yourself. No pressure.
+              No obligation.
+            </p>
+          </div>
+          <Link
+            href="/free-trial"
+            className="group inline-flex min-h-12 shrink-0 items-center justify-center gap-3 rounded-md bg-cobalt px-6 py-3 text-xs font-black uppercase tracking-wide text-accent-foreground transition-colors hover:bg-neon-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon-blue sm:text-sm"
+          >
+            Book your free trial
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+          </Link>
         </div>
-        <p className="mt-2 text-center text-xs uppercase tracking-wider text-light-grey md:hidden">
-          Swipe to read more reviews
-        </p>
       </div>
     </section>
   )

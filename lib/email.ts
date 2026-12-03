@@ -28,7 +28,8 @@ export async function sendEmail({ to, subject, text, replyTo, attachments }: Sen
     console.warn('[v0] RESEND_API_KEY not set — skipping email to', to)
     return { ok: false, error: 'email-not-configured' }
   }
-  try {
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
@@ -44,14 +45,25 @@ export async function sendEmail({ to, subject, text, replyTo, attachments }: Sen
         ...(attachments && attachments.length ? { attachments } : {}),
       }),
     })
-    if (!res.ok) {
-      const body = await res.text()
-      console.error('[v0] Resend error', res.status, body)
-      return { ok: false, error: `resend-${res.status}` }
+      if (!res.ok) {
+        const body = await res.text()
+        const retryable = res.status === 429 || res.status >= 500
+        if (retryable && attempt < 3) {
+          await new Promise((resolve) => setTimeout(resolve, attempt * 300))
+          continue
+        }
+        console.error('[v0] Resend error', res.status, body)
+        return { ok: false, error: `resend-${res.status}` }
+      }
+      return { ok: true }
+    } catch (err) {
+      if (attempt < 3) {
+        await new Promise((resolve) => setTimeout(resolve, attempt * 300))
+        continue
+      }
+      console.error('[v0] Email send failed after retries:', err)
+      return { ok: false, error: 'send-failed' }
     }
-    return { ok: true }
-  } catch (err) {
-    console.error('[v0] Email send failed:', err)
-    return { ok: false, error: 'send-failed' }
   }
+  return { ok: false, error: 'send-failed' }
 }

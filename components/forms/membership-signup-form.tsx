@@ -148,7 +148,7 @@ export function MembershipSignupForm({ selection }: { selection: Selection }) {
   })
 
   if (state.ok) {
-    return <SuccessScreen firstName={firstName} />
+    return <SuccessScreen firstName={firstName} confirmationEmailSent={state.confirmationEmailSent} />
   }
 
   return (

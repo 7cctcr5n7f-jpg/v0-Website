@@ -35,6 +35,7 @@ export const business = {
     value: '4.8',
     count: 33,
   },
+  googleReviewsUrl: 'https://g.page/r/CeLY1IcSU2QsEAE/review',
   // Operating hours
   // Mon-Fri 05:00-10:00 & 13:00-19:00, Sat 07:00-10:00, Sun closed
   hours: [

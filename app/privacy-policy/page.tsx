@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { LegalPage, type LegalSection } from '@/components/legal-page'
 import { business, fullAddress } from '@/lib/business'
+import { ContactAddressLink, ContactEmailLink, ContactPhoneLink } from '@/components/contact-links'
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
@@ -29,9 +30,9 @@ const sections: LegalSection[] = [
           4 of 2013 (POPIA).
         </p>
         <address className="space-y-2 not-italic">
-          <p><strong className="text-foreground">Studio:</strong> {fullAddress}, {business.address.countryName}</p>
-          <p><strong className="text-foreground">Email:</strong>{' '}<a href={`mailto:${business.email}`} className={linkStyle}>{business.email}</a></p>
-          <p><strong className="text-foreground">Telephone:</strong>{' '}<a href={`tel:${business.phoneE164}`} className={linkStyle}>{business.phoneDisplay}</a></p>
+          <p><strong className="text-foreground">Studio:</strong>{' '}<ContactAddressLink className={linkStyle}>{fullAddress}, {business.address.countryName}</ContactAddressLink></p>
+          <p><strong className="text-foreground">Email:</strong>{' '}<ContactEmailLink className={linkStyle}>{business.email}</ContactEmailLink></p>
+          <p><strong className="text-foreground">Telephone:</strong>{' '}<ContactPhoneLink className={linkStyle}>{business.phoneDisplay}</ContactPhoneLink></p>
         </address>
         <p>
           Please address privacy enquiries to the TENROUNDS team, attention: Privacy / Information
@@ -230,7 +231,7 @@ const sections: LegalSection[] = [
           Electronic direct marketing must have a lawful basis under POPIA, such as consent or an
           applicable existing-customer exception, with an opportunity to object. You can ask us to
           stop promotional messages using any provided unsubscribe method or by contacting{' '}
-          <a href={`mailto:${business.email}`} className={linkStyle}>{business.email}</a>.
+          <ContactEmailLink className={linkStyle}>{business.email}</ContactEmailLink>.
           An objection to marketing does not necessarily stop messages needed to administer an
           existing booking, contract or legal obligation.
         </p>

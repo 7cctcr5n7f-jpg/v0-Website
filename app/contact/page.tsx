@@ -5,6 +5,8 @@ import { ContactForm } from '@/components/forms/contact-form'
 import { JsonLd } from '@/components/json-ld'
 import { breadcrumbSchema } from '@/lib/seo'
 import { business, whatsappHref, fullAddress } from '@/lib/business'
+import { ContactAddressLink, ContactEmailLink, ContactPhoneLink } from '@/components/contact-links'
+import { MapEmbed } from '@/components/map-embed'
 
 export const metadata: Metadata = {
   title: 'Contact Us | 649 Borzoi Street, Garsfontein',
@@ -44,19 +46,19 @@ export default function ContactPage() {
           <div className="space-y-6 sm:space-y-8">
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
               <ContactCard icon={MapPin} title="Location">
-                <a href={business.mapsLink} target="_blank" rel="noopener noreferrer" className="hover:text-neon-blue">
+                <ContactAddressLink className="hover:text-neon-blue">
                   {fullAddress}
-                </a>
+                </ContactAddressLink>
               </ContactCard>
               <ContactCard icon={Phone} title="Call Us">
-                <a href={`tel:${business.phoneE164}`} className="hover:text-neon-blue">
+                <ContactPhoneLink className="hover:text-neon-blue">
                   {business.phoneDisplay}
-                </a>
+                </ContactPhoneLink>
               </ContactCard>
               <ContactCard icon={Mail} title="Email">
-                <a href={`mailto:${business.email}`} className="hover:text-neon-blue">
+                <ContactEmailLink className="hover:text-neon-blue">
                   {business.email}
-                </a>
+                </ContactEmailLink>
               </ContactCard>
               <ContactCard icon={MessageCircle} title="WhatsApp">
                 <a
@@ -120,12 +122,9 @@ export default function ContactPage() {
         {/* map */}
         <div className="mx-auto mt-12 max-w-7xl px-5 sm:mt-16 lg:px-8">
           <div className="overflow-hidden rounded-2xl border border-steel">
-            <iframe
+            <MapEmbed
               title={`Map showing ${business.name} in Garsfontein, Pretoria East`}
               src={business.mapsEmbed}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              className="block h-72 w-full grayscale sm:h-[420px]"
             />
           </div>
         </div>

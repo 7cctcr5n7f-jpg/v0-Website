@@ -50,28 +50,37 @@ export async function POST(req: Request) {
 
   // Only act on a COMPLETE payment, and only once (idempotent).
   if (status === 'COMPLETE') {
-    if (purchase.paymentStatus === 'Paid') {
+    if (purchase.paymentStatus === 'Paid' && purchase.confirmationSent) {
       return new NextResponse('OK', { status: 200 })
     }
-    try {
-      await db
-        .update(sessionPurchases)
-        .set({
-          paymentStatus: 'Paid',
-          pfPaymentId: result.pfPaymentId,
-          paidAt: new Date(),
-          confirmationSent: true,
-        })
-        .where(eq(sessionPurchases.id, purchase.id))
-    } catch (err) {
-      console.error('[v0] Failed to mark purchase paid:', err)
-      return new NextResponse('OK', { status: 200 })
+    if (purchase.paymentStatus !== 'Paid') {
+      try {
+        await db
+          .update(sessionPurchases)
+          .set({
+            paymentStatus: 'Paid',
+            pfPaymentId: result.pfPaymentId,
+            paidAt: new Date(),
+          })
+          .where(eq(sessionPurchases.id, purchase.id))
+      } catch (err) {
+        console.error('[v0] Failed to mark purchase paid:', err)
+        return new NextResponse('OK', { status: 200 })
+      }
     }
 
-    // Send confirmations + receipt (best-effort).
+    // Keep failed confirmations eligible for another PayFast ITN delivery.
     try {
       const updated = await getSessionPurchase(purchase.id)
-      if (updated) await sendSessionPurchaseEmails(updated)
+      if (updated) {
+        const emails = await sendSessionPurchaseEmails(updated)
+        if (emails.memberConfirmationSent) {
+          await db
+            .update(sessionPurchases)
+            .set({ confirmationSent: true })
+            .where(eq(sessionPurchases.id, purchase.id))
+        }
+      }
     } catch (err) {
       console.error('[v0] Failed to send session purchase emails:', err)
     }

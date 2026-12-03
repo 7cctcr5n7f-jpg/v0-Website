@@ -16,7 +16,12 @@ import { generateMembershipPdf } from '@/lib/membership-pdf'
 import { sendEmail } from '@/lib/email'
 import { business } from '@/lib/business'
 
-export type SignupState = { ok: boolean; error?: string; recorded?: boolean }
+export type SignupState = {
+  ok: boolean
+  error?: string
+  recorded?: boolean
+  confirmationEmailSent?: boolean
+}
 
 const UPTIVO_LINK = 'https://uptivo.page.link/XX5n'
 
@@ -198,8 +203,7 @@ export async function submitMembershipSignup(
     ? [{ filename: `TENROUNDS-Membership-${fullName.replace(/\s+/g, '-')}.pdf`, content: pdfBase64 }]
     : undefined
 
-  // Email to the member.
-  await sendEmail({
+  const memberEmail = await sendEmail({
     to: email,
     subject: 'Welcome To TENROUNDS',
     replyTo: business.email,
@@ -218,9 +222,11 @@ Looking forward to seeing you!!!
 Kind regards,
 TENROUNDS Team`,
   })
+  if (!memberEmail.ok) {
+    console.error('[membership] signup saved but member confirmation email was not sent:', memberEmail.error)
+  }
 
-  // Email to TENROUNDS.
-  await sendEmail({
+  const businessEmail = await sendEmail({
     to: business.email,
     subject: 'New TENROUNDS Membership Signup',
     replyTo: email,
@@ -255,7 +261,10 @@ Account Holder: ${bankAccountHolder}`
 
 The signed membership agreement PDF is attached.`,
   })
+  if (!businessEmail.ok) {
+    console.error('[membership] signup saved but TENROUNDS notification email was not sent:', businessEmail.error)
+  }
 
   revalidatePath('/admin')
-  return { ok: true, recorded: true }
+  return { ok: true, recorded: true, confirmationEmailSent: memberEmail.ok }
 }

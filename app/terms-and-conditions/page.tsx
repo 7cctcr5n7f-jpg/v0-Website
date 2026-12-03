@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { LegalPage, type LegalSection } from '@/components/legal-page'
 import { business, fullAddress } from '@/lib/business'
+import { ContactAddressLink, ContactEmailLink, ContactPhoneLink } from '@/components/contact-links'
 
 export const metadata: Metadata = {
   title: 'Terms and Conditions',
@@ -30,9 +31,9 @@ const sections: LegalSection[] = [
           before signing or paying.
         </p>
         <address className="space-y-2 not-italic">
-          <p><strong className="text-foreground">Studio:</strong> {fullAddress}, {business.address.countryName}</p>
-          <p><strong className="text-foreground">Email:</strong>{' '}<a href={`mailto:${business.email}`} className={linkStyle}>{business.email}</a></p>
-          <p><strong className="text-foreground">Telephone:</strong>{' '}<a href={`tel:${business.phoneE164}`} className={linkStyle}>{business.phoneDisplay}</a></p>
+          <p><strong className="text-foreground">Studio:</strong>{' '}<ContactAddressLink className={linkStyle}>{fullAddress}, {business.address.countryName}</ContactAddressLink></p>
+          <p><strong className="text-foreground">Email:</strong>{' '}<ContactEmailLink className={linkStyle}>{business.email}</ContactEmailLink></p>
+          <p><strong className="text-foreground">Telephone:</strong>{' '}<ContactPhoneLink className={linkStyle}>{business.phoneDisplay}</ContactPhoneLink></p>
         </address>
         <p>
           Your selected plan, signed membership or purchase agreement and any specific written
@@ -317,7 +318,7 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          Contact{' '}<a href={`mailto:${business.email}`} className={linkStyle}>{business.email}</a>
+          Contact{' '}<ContactEmailLink className={linkStyle}>{business.email}</ContactEmailLink>
           {' '}with questions or complaints, including the booking or purchase reference where
           available. Please explain the issue and the outcome you are requesting so that our team
           can investigate.

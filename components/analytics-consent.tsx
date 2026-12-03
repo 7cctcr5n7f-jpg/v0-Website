@@ -125,7 +125,10 @@ export function AnalyticsConsent() {
         page_title: `TENROUNDS ${path}`,
         page_referrer: '',
       })
-      if (path === '/free-trial') trackFunnelEvent('trial_form_view')
+      if (path === '/free-trial') {
+        trackFunnelEvent('trial_form_view')
+        trackFunnelEvent('free_trial_page_view')
+      }
       if (path === '/signup') trackFunnelEvent('membership_form_view')
       lastPage.current = path
     }
@@ -137,9 +140,31 @@ export function AnalyticsConsent() {
       if (!(event.target instanceof Element)) return
       const anchor = event.target.closest('a[href]')
       if (!(anchor instanceof HTMLAnchorElement)) return
-      if (anchor.origin === window.location.origin) {
-        if (anchor.pathname === '/free-trial') trackFunnelEvent('trial_cta_click')
+      const analyticsEvent = anchor.dataset.analyticsEvent
+      if (analyticsEvent === 'google_review_click') trackFunnelEvent('google_review_click')
+      if (analyticsEvent === 'directions_click') trackFunnelEvent('directions_click')
+      if (analyticsEvent === 'trial_cta_click') {
+        trackFunnelEvent('trial_cta_click')
+      } else if (anchor.origin === window.location.origin) {
+        if (anchor.pathname === '/free-trial' || anchor.hash === '#book') trackFunnelEvent('trial_cta_click')
+      }
+      if (analyticsEvent === 'membership_cta_click') {
+        trackFunnelEvent('membership_cta_click')
+      } else if (anchor.origin === window.location.origin) {
+        if (anchor.pathname === '/memberships') {
+          trackFunnelEvent('membership_page_click')
+          trackFunnelEvent('membership_cta_click')
+        }
         if (anchor.pathname === '/signup') trackFunnelEvent('membership_cta_click')
+      }
+      if (
+        anchor.hostname === 'g.page' ||
+        anchor.hostname === 'maps.google.com' ||
+        (anchor.hostname === 'www.google.com' && anchor.pathname.startsWith('/maps'))
+      ) {
+        if (analyticsEvent !== 'google_review_click' && analyticsEvent !== 'directions_click') {
+          trackFunnelEvent('directions_click')
+        }
       }
       if (anchor.hostname === 'wa.me' || anchor.hostname.endsWith('.whatsapp.com')) {
         trackFunnelEvent('whatsapp_click')

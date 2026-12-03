@@ -7,7 +7,13 @@ import { Download, ArrowRight, PartyPopper } from 'lucide-react'
 
 const UPTIVO_LINK = 'https://uptivo.page.link/XX5n'
 
-export function SuccessScreen({ firstName }: { firstName?: string }) {
+export function SuccessScreen({
+  firstName,
+  confirmationEmailSent,
+}: {
+  firstName?: string
+  confirmationEmailSent?: boolean
+}) {
   const [qr, setQr] = useState('')
 
   useEffect(() => {
@@ -31,6 +37,13 @@ export function SuccessScreen({ firstName }: { firstName?: string }) {
       </h2>
       <div className="mt-4 max-w-md space-y-3 text-sm leading-relaxed text-light-grey">
         <p>Rock up in your active gear, a bottle of water and leave the rest to us.</p>
+        {confirmationEmailSent === false ? (
+          <p role="status" className="text-amber-300">
+            We could not send your confirmation email. Please contact TENROUNDS so we can confirm your signup details.
+          </p>
+        ) : confirmationEmailSent ? (
+          <p role="status">Your confirmation email is on its way.</p>
+        ) : null}
         <p>
           Save time and click below to download the TENROUNDS app so we can assign a heart rate monitor to your profile
           before arrival.

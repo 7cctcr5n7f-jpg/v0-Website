@@ -78,7 +78,7 @@ export const accessTiers: AccessTier[] = [
   {
     id: 'pair-up',
     name: 'Pair-Up Membership',
-    tagline: 'Train together, stay accountable, save together.',
+    tagline: 'Train together, stay accountable, save together. Price shown per person.',
     icon: 'users',
     perMember: true,
     memberships: [

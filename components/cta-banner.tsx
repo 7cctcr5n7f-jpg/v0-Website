@@ -26,7 +26,7 @@ export function CtaBanner({
         </p>
         <Link
           href={href}
-          className="group mt-10 inline-flex items-center gap-2 rounded-md bg-cobalt px-10 py-5 text-base font-bold uppercase tracking-wide text-accent-foreground transition-all hover:bg-neon-blue hover:blue-glow"
+          className="group mt-10 inline-flex items-center gap-2 rounded-full bg-cobalt px-10 py-5 text-base font-bold uppercase tracking-wide text-accent-foreground transition-all hover:bg-neon-blue hover:blue-glow"
         >
           {buttonLabel}
           <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" />

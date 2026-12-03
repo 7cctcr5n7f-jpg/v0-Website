@@ -3,9 +3,8 @@
 import { useState } from 'react'
 import { CheckCircle2, Send, Loader2 } from 'lucide-react'
 import { FormLegalNotice } from '@/components/form-legal-notice'
-
-// Recipient inbox for all contact submissions.
-const CONTACT_EMAIL = 'hello@tenrounds.co.za'
+import { business } from '@/lib/business'
+import { ContactEmailLink } from '@/components/contact-links'
 
 // Reject messages containing URLs or emoji in the name field.
 const SPAM_NAME_RE = /https?:\/\/|bit\.ly|www\.|\.com|\.net|[\u{1F300}-\u{1FAFF}]/u
@@ -47,7 +46,7 @@ export function ContactForm({
     data.append('_template', 'table')
 
     try {
-      const res = await fetch(`https://formsubmit.co/ajax/${CONTACT_EMAIL}`, {
+      const res = await fetch(`https://formsubmit.co/ajax/${business.email}`, {
         method: 'POST',
         headers: { Accept: 'application/json' },
         body: data,
@@ -156,7 +155,7 @@ export function ContactForm({
       {status === 'error' && (
         <p className="mt-3 text-center text-sm text-red-400" role="alert">
           Something went wrong sending your message. Please try again, or email us
-          directly at {CONTACT_EMAIL}.
+          directly at <ContactEmailLink className="underline underline-offset-4">{business.email}</ContactEmailLink>.
         </p>
       )}
     </form>
