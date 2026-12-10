@@ -13,6 +13,7 @@ export function FaqSection({
   title = 'Questions, Answered',
   subtitle,
   compact = false,
+  editorial = false,
   initiallyOpenFirst = true,
 }: {
   faqs: Faq[]
@@ -20,12 +21,13 @@ export function FaqSection({
   title?: string
   subtitle?: string
   compact?: boolean
+  editorial?: boolean
   initiallyOpenFirst?: boolean
 }) {
   const [open, setOpen] = useState<number | null>(initiallyOpenFirst ? 0 : null)
 
   return (
-    <section className={compact ? 'bg-background py-10 sm:py-12' : 'bg-background py-20 lg:py-28'}>
+    <section className={editorial ? 'bg-background py-16 sm:py-20 lg:py-28' : compact ? 'bg-background py-10 sm:py-12' : 'bg-background py-20 lg:py-28'}>
       <div className="mx-auto max-w-3xl px-5 lg:px-8">
         <SectionHeading eyebrow={eyebrow} title={title} subtitle={subtitle} />
         <div className={compact ? 'mt-5 divide-y divide-steel/60 border-y border-steel/60' : 'mt-10 divide-y divide-steel/60 border-y border-steel/60'}>
@@ -37,7 +39,7 @@ export function FaqSection({
                   type="button"
                   onClick={() => setOpen(isOpen ? null : i)}
                   className={`flex w-full items-center justify-between gap-4 text-left ${
-                    compact ? 'min-h-12 py-3' : 'py-5'
+                    compact && !editorial ? 'min-h-12 py-3' : 'min-h-14 py-5'
                   }`}
                   aria-expanded={isOpen}
                 >
@@ -51,7 +53,7 @@ export function FaqSection({
                   )}
                 </button>
                 <div
-                  className={`grid transition-all duration-300 ${
+                  className={`grid transition-all duration-300 motion-reduce:transition-none ${
                     isOpen
                       ? compact
                         ? 'grid-rows-[1fr] pb-3 opacity-100'
