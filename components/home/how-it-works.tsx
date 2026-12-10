@@ -11,7 +11,7 @@ const steps = [
     icon: DoorOpen,
     step: '01',
     title: 'Walk in.',
-    desc: 'No class bookings or fixed start times. Arrive when it suits you and a trainer will get you started.',
+    desc: 'No fixed class times. Simply walk in during opening hours and a coach will get you started.',
     image: '/gallery/tenrounds-exterior-frontage.png',
     alt: 'TENROUNDS gym exterior with illuminated signage and a free-trial sign',
     imagePosition: 'object-center',

@@ -9,7 +9,7 @@ export function Results() {
   return (
     <section
       id="member-stories"
-      className="relative overflow-hidden bg-charcoal pt-12 pb-20 sm:py-20 lg:py-28"
+      className="relative overflow-hidden bg-charcoal pt-12 pb-[4.5rem] sm:py-20 lg:py-28"
     >
       <div className="pointer-events-none absolute inset-x-0 top-0 h-96 bg-[radial-gradient(ellipse_at_50%_0%,rgba(0,71,255,0.12),transparent_70%)]" />
 

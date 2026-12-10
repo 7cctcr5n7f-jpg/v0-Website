@@ -9,7 +9,7 @@ import { CtaBanner } from '@/components/cta-banner'
 export const metadata: Metadata = {
   title: 'Meet The Team',
   description:
-    'Meet the TENROUNDS coaching team — qualified trainers providing guidance, motivation and real-time support on the floor every round in Garsfontein, Pretoria East.',
+    'Meet the TENROUNDS coaching team — qualified coaches providing guidance, motivation and real-time support on the floor every round in Garsfontein, Pretoria East.',
   alternates: { canonical: '/meet-the-team' },
   openGraph: {
     title: 'Meet The Team | TENROUNDS',
@@ -29,7 +29,7 @@ const onFloor = [
   {
     icon: HeartHandshake,
     title: 'Approachable Support',
-    desc: 'Trainers are present, attentive and encouraging from your first round to your last.',
+    desc: 'Coaches are present, attentive and encouraging from your first round to your last.',
   },
   {
     icon: TrendingUp,
@@ -43,7 +43,7 @@ export default function MeetTheTeamPage() {
     <main>
       <PageHero
         eyebrow="Meet The Team"
-        title="The Trainers Behind Your Progress"
+        title="The Coaches Behind Your Progress"
         description="Guidance, motivation and support on the floor every round."
         image="/team-hero.webp"
         imageAlt="A TENROUNDS coach supporting a member through a kettlebell squat"
@@ -54,16 +54,16 @@ export default function MeetTheTeamPage() {
         background="background"
         eyebrow="Your Coaches"
         title="Real Coaches In Your Corner"
-        description="Five qualified trainers, each with a specialty — together covering everything from boxing to mobility."
+        description="Five qualified coaches, each with a specialty — together covering everything from boxing to mobility."
       />
 
-      {/* what trainers do */}
+      {/* what coaches do */}
       <section className="bg-charcoal py-24 lg:py-32">
         <div className="mx-auto max-w-7xl px-5 lg:px-8">
           <SectionHeading
             align="center"
             eyebrow="On The Floor"
-            title="What Trainers Do During Your Workout"
+            title="What Coaches Do During Your Workout"
             description="No empty hype. Just present, knowledgeable coaches focused on your form and your progress."
             className="mx-auto"
           />
@@ -88,7 +88,7 @@ export default function MeetTheTeamPage() {
       </section>
 
       <CtaBanner
-        headline="Real Trainers. Real Guidance."
+        headline="Real Coaches. Real Guidance."
         subheadline="Show up and start round one. Your coaches will handle the rest."
         buttonLabel="Claim Your Free Trial"
         href="/free-trial"

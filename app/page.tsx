@@ -34,7 +34,7 @@ export default function HomePage() {
       <CoachesGrid
         align="center"
         background="background"
-        eyebrow="Meet your trainers"
+        eyebrow="Meet your coaches"
         title="You're Never On Your Own"
         description="Great workouts are one thing. Having someone in your corner makes all the difference."
         closingLine="Real coaches. Real guidance. Every session."

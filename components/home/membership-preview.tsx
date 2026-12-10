@@ -7,7 +7,7 @@ export function MembershipPreview() {
   return (
     <section
       id="pricing"
-      className="scroll-mt-24 bg-background pb-10 pt-20 sm:pb-12 sm:pt-24 lg:pb-16 lg:pt-32"
+      className="scroll-mt-24 bg-background pb-9 pt-[4.5rem] sm:pb-12 sm:pt-24 lg:pb-16 lg:pt-32"
     >
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
         <SectionHeading

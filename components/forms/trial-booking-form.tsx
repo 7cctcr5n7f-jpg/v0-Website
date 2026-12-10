@@ -53,7 +53,7 @@ const AGREEMENTS = [
 ] as const
 
 const initialState: BookingState = { ok: false }
-const steps = ['Choose your workout', 'Your details', 'Confirm your booking']
+const steps = ['Pick a time', 'Your details', 'Confirm']
 const periods = ['Morning', 'Afternoon / Evening'] as const
 
 type CampaignAttribution = {
@@ -123,6 +123,7 @@ export function TrialBookingForm({ blockedDays = [] }: { blockedDays?: string[] 
   const [phone, setPhone] = useState('')
   const [date, setDate] = useState<Date>()
   const [time, setTime] = useState('')
+  const [calendarOpen, setCalendarOpen] = useState(true)
   const [weekStart, setWeekStart] = useState(() => startOfWeek(parseDateString(todayDateString()) ?? new Date()))
   const [activePeriod, setActivePeriod] = useState<'Morning' | 'Afternoon / Evening'>('Morning')
   const [agreed, setAgreed] = useState(false)
@@ -292,6 +293,7 @@ export function TrialBookingForm({ blockedDays = [] }: { blockedDays?: string[] 
       setWeekStart(startOfWeek(selectedDate))
       setActivePeriod('Morning')
       setBookingStarted(true)
+      setCalendarOpen(false)
     }
   }
 
@@ -337,8 +339,7 @@ export function TrialBookingForm({ blockedDays = [] }: { blockedDays?: string[] 
         trackFunnelEvent('trial_submit')
         trackFunnelEvent('free_trial_booking_submitted')
       }}
-      className="rounded-2xl border border-steel bg-card p-4 sm:p-7"
-      style={{ paddingRight: '4rem' }}
+      className="rounded-2xl border border-steel bg-card p-5 sm:p-7"
     >
       <input type="hidden" name="fullName" value={fullName} />
       <input type="hidden" name="email" value={email} />
@@ -363,7 +364,7 @@ export function TrialBookingForm({ blockedDays = [] }: { blockedDays?: string[] 
         style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', opacity: 0 }}
       />
 
-      <ol aria-label="Booking progress" className="grid grid-cols-3 gap-2">
+      <ol aria-label="Booking progress" className="grid grid-cols-3 gap-2 sm:gap-4">
         {steps.map((label, index) => {
           const stepNumber = index + 1
           const active = stepNumber === step
@@ -373,11 +374,11 @@ export function TrialBookingForm({ blockedDays = [] }: { blockedDays?: string[] 
               key={label}
               aria-current={active ? 'step' : undefined}
               className={cn(
-                'border-t pt-1.5 text-[9px] font-bold uppercase leading-tight sm:text-[10px]',
+                'border-t-2 pt-2 text-[10px] font-bold leading-tight sm:text-xs',
                 active || complete ? 'border-neon-blue text-foreground' : 'border-steel text-mid-grey',
               )}
             >
-              <span className="mr-1 text-neon-blue">{String(stepNumber).padStart(2, '0')}</span>
+              <span className="mr-1.5 text-neon-blue">{stepNumber}.</span>
               {label}
             </li>
           )
@@ -386,32 +387,44 @@ export function TrialBookingForm({ blockedDays = [] }: { blockedDays?: string[] 
 
       {step === 1 ? (
         <section aria-labelledby="trial-step-one" className="mt-6">
-          <h3 id="trial-step-one" className="flex items-center gap-2 font-display text-base font-bold uppercase text-foreground">
-            <CalendarDays className="size-4 text-neon-blue" />
-            Choose your workout
+          <h3 id="trial-step-one" className="flex items-center gap-2 font-display text-xl font-bold text-foreground">
+            <CalendarDays aria-hidden="true" className="size-5 text-neon-blue" />
+            Pick a day that suits you
           </h3>
-          <p className="mt-1 text-xs text-light-grey">
-            Choose a day this week or use the arrows to view another week.
+          <p className="mt-1.5 text-sm text-light-grey">
+            Choose a day, then a time. We&apos;ll take it from there.
           </p>
 
-          <div className="mt-3 rounded-xl border border-steel bg-background p-2 sm:p-3">
+          {date && !calendarOpen ? (
+            <div className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-background px-4 py-3 sm:hidden">
+              <span className="text-sm font-semibold text-foreground">{formatDateLong(dateString)}</span>
+              <button
+                type="button"
+                onClick={() => setCalendarOpen(true)}
+                className="min-h-11 shrink-0 text-sm font-bold text-neon-blue underline underline-offset-4"
+              >
+                Change day
+              </button>
+            </div>
+          ) : null}
+          <div className={cn('mt-4 rounded-xl bg-background p-3 sm:p-4', date && !calendarOpen && 'hidden sm:block')}>
             <div className="mb-2 flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => setWeekStart((current) => addDays(current, -7))}
                 disabled={!canGoToPreviousWeek}
                 aria-label="Show previous week"
-                className="flex size-9 shrink-0 items-center justify-center rounded-md border border-steel text-light-grey transition-colors hover:border-neon-blue/60 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
+                className="flex size-11 shrink-0 items-center justify-center rounded-md text-light-grey transition-colors hover:bg-steel hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
               >
                 <ChevronLeft className="size-4" />
               </button>
-              <span className="text-center text-xs font-semibold text-foreground">{weekLabel}</span>
+              <span className="text-center text-sm font-semibold text-foreground">{weekLabel}</span>
               <button
                 type="button"
                 onClick={() => setWeekStart((current) => addDays(current, 7))}
                 disabled={!canGoToNextWeek}
                 aria-label="Show next week"
-                className="flex size-9 shrink-0 items-center justify-center rounded-md border border-steel text-light-grey transition-colors hover:border-neon-blue/60 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
+                className="flex size-11 shrink-0 items-center justify-center rounded-md text-light-grey transition-colors hover:bg-steel hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
               >
                 <ChevronRight className="size-4" />
               </button>
@@ -445,10 +458,10 @@ export function TrialBookingForm({ blockedDays = [] }: { blockedDays?: string[] 
                       disabled && 'cursor-not-allowed opacity-30 hover:border-transparent hover:text-light-grey',
                     )}
                   >
-                    <span className="text-[8px] font-semibold uppercase leading-none sm:text-[9px]">
+                    <span className="text-[10px] font-semibold uppercase leading-none">
                       {day.toLocaleDateString('en-GB', { weekday: 'short' })}
                     </span>
-                    <span className="font-display text-sm font-bold leading-none">{day.getDate()}</span>
+                    <span className="font-display text-base font-bold leading-none">{day.getDate()}</span>
                   </button>
                 )
               })}
@@ -459,8 +472,8 @@ export function TrialBookingForm({ blockedDays = [] }: { blockedDays?: string[] 
             <div className="mt-5">
               <h4 className="flex flex-wrap items-center gap-x-2 gap-y-1 font-display text-sm font-bold uppercase text-foreground">
                 <Clock className="size-4 text-neon-blue" />
-                Workout times
-                <span className="font-sans text-xs font-medium normal-case tracking-normal text-light-grey">
+                Pick a time
+                <span className={cn('font-sans text-xs font-medium normal-case tracking-normal text-light-grey', !calendarOpen && 'hidden sm:inline')}>
                   {formatDateLong(dateString)}
                 </span>
               </h4>
@@ -514,7 +527,7 @@ export function TrialBookingForm({ blockedDays = [] }: { blockedDays?: string[] 
                               }}
                               aria-pressed={selected}
                               className={cn(
-                                'min-h-9 rounded-md border px-1 py-1 text-[11px] font-semibold tabular-nums transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon-blue sm:text-xs',
+                                'min-h-11 rounded-md border px-1 py-1 text-xs font-semibold tabular-nums transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon-blue',
                                 selected
                                   ? 'border-neon-blue bg-cobalt/15 text-foreground blue-glow'
                                   : 'border-steel bg-background text-light-grey hover:border-neon-blue/60 hover:text-foreground',
@@ -549,27 +562,13 @@ export function TrialBookingForm({ blockedDays = [] }: { blockedDays?: string[] 
             </div>
           ) : null}
 
-          {date && time ? (
-            <div className="mt-5 rounded-xl border border-neon-blue/40 bg-cobalt/10 p-4">
-              <p className="font-display text-xs font-bold uppercase tracking-wide text-neon-blue">Your free trial</p>
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-foreground">
-                <span>{formatDateLong(dateString)}</span>
-                <span>{time}</span>
-              </div>
-              <div className="mt-2 flex items-center justify-between border-t border-steel/70 pt-2 text-xs text-light-grey">
-                <span>30-minute coached workout</span>
-                <span className="font-display font-bold text-foreground">R0.00</span>
-              </div>
-            </div>
-          ) : null}
-
           {!availabilityLoading && !availabilityError && slotGroups.length > 0 && !time ? (
             <p id="trial-time-hint" className="mt-3 text-center text-xs text-light-grey">
-              Select a workout time to continue.
+              Choose a time to continue.
             </p>
           ) : !date ? (
             <p id="trial-time-hint" className="mt-3 text-center text-xs text-light-grey">
-              Choose a day to see available workout times.
+              Select a day to see available times.
             </p>
           ) : null}
           <button
@@ -584,18 +583,18 @@ export function TrialBookingForm({ blockedDays = [] }: { blockedDays?: string[] 
                 : 'cursor-not-allowed bg-steel text-mid-grey',
             )}
           >
-            Continue <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+            Next: your details <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-1" />
           </button>
         </section>
       ) : null}
 
       {step === 2 ? (
         <section aria-labelledby="trial-step-two" className="mt-6">
-          <h3 id="trial-step-two" className="font-display text-base font-bold uppercase text-foreground">
-            Your details
+          <h3 id="trial-step-two" className="font-display text-xl font-bold text-foreground">
+            Let&apos;s get to know you
           </h3>
-          <p className="mt-1 text-xs leading-relaxed text-light-grey">
-            Your coach will use these details to prepare for your visit and confirm your booking.
+          <p className="mt-1.5 text-sm leading-relaxed text-light-grey">
+            Just a few details so we can confirm your visit.
           </p>
           <BookingSummary date={dateString} time={time} compact />
 
@@ -640,7 +639,7 @@ export function TrialBookingForm({ blockedDays = [] }: { blockedDays?: string[] 
               <ArrowLeft className="size-4" /> Back to workout
             </button>
             <button type="button" disabled={pending} onClick={continueToConfirmation} className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-cobalt px-6 py-3 font-display text-sm font-bold uppercase tracking-wide text-accent-foreground transition-colors hover:bg-neon-blue disabled:opacity-50">
-              Continue <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+              Next: review booking <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-1" />
             </button>
           </div>
         </section>
@@ -649,7 +648,7 @@ export function TrialBookingForm({ blockedDays = [] }: { blockedDays?: string[] 
       {step === 3 ? (
         <section aria-labelledby="trial-step-three" className="mt-6">
           <h3 id="trial-step-three" className="font-display text-base font-bold uppercase text-foreground">
-            Your free TENROUNDS session
+            You&apos;re almost there
           </h3>
           <BookingSummary date={dateString} time={time} name={fullName} />
           <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-steel pt-3">
@@ -695,10 +694,6 @@ export function TrialBookingForm({ blockedDays = [] }: { blockedDays?: string[] 
           </div>
 
           <FormLegalNotice className="mt-4" />
-          <p className="mt-3 text-xs leading-relaxed text-light-grey">
-            Your first workout is completely free. No payment details and no obligation to join.
-          </p>
-
           {state.error ? (
             <p role="alert" className="mt-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">
               {state.error}

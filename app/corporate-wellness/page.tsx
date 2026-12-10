@@ -55,7 +55,7 @@ const whyTenrounds = [
   { icon: Clock, text: '30-minute HIIT sessions' },
   { icon: DoorOpen, text: 'Walk-in system — no class schedules' },
   { icon: HeartPulse, text: 'Train before work, during lunch or after work' },
-  { icon: UserCheck, text: 'Personal trainers guide members through every round' },
+  { icon: UserCheck, text: 'Personal coaches guide members through every round' },
   { icon: Flame, text: 'Average 500 calories burned per session' },
   { icon: BarChart3, text: 'Progress tracking and challenge leaderboards' },
 ]

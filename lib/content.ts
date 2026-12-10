@@ -5,7 +5,7 @@ export const generalFaqs: Faq[] = [
   {
     question: 'Do I need to be fit to start?',
     answer:
-      'No. TENROUNDS welcomes all fitness levels. Your workout is designed to challenge you at your own pace, and our trainers are there to guide you, help with your technique and support you throughout your session.',
+      'No. TENROUNDS welcomes all fitness levels. Your workout is designed to challenge you at your own pace, and our coaches are there to guide you, help with your technique and support you throughout your session.',
   },
   {
     question: 'Are beginners welcome?',
@@ -23,7 +23,7 @@ export const generalFaqs: Faq[] = [
       'Yes. The workout changes daily, combining strength, cardio and conditioning across the studio stations so you have a fresh session to work through.',
   },
   {
-    question: 'Will a trainer help me?',
+    question: 'Will a coach help me?',
     answer:
       'Yes. A coach is on the floor to guide you through your workout, help with your technique and support you throughout your session.',
   },

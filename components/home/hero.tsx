@@ -20,7 +20,7 @@ export function Hero() {
         <div className="max-w-[23rem] sm:max-w-3xl">
           <p className="inline-flex items-center gap-2 rounded-full border border-white/50 bg-black/40 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-white backdrop-blur sm:text-sm">
             <Clock3 className="size-4" aria-hidden="true" />
-            The 30-minute coached workout
+            Your 30-minute coached workout
           </p>
 
           <h1 className="mt-7 max-w-4xl font-display font-black uppercase leading-[0.88] tracking-[-0.055em] text-balance">

@@ -20,7 +20,7 @@ export function LocationSection({
         compact
           ? 'bg-charcoal py-10 sm:py-12'
           : dark
-            ? 'bg-charcoal pb-20 pt-12 lg:pb-28 lg:pt-16'
+            ? 'bg-charcoal pb-[4.5rem] pt-[2.75rem] lg:pb-28 lg:pt-16'
             : 'bg-background py-20 lg:py-28'
       }
     >

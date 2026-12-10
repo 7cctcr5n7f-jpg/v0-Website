@@ -34,7 +34,7 @@ export function WhatsAppFloat() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with TENROUNDS on WhatsApp"
-      className={`whatsapp-float fixed bottom-5 right-5 z-50 flex size-12 items-center justify-center gap-2 rounded-full bg-[#25D366] p-3 font-semibold text-black shadow-lg transition-all duration-300 hover:scale-105 xl:h-auto xl:w-auto xl:justify-start xl:px-4 xl:py-3 ${
+      className={`whatsapp-float fixed bottom-5 right-5 z-50 flex size-12 items-center justify-center gap-2 rounded-full border border-neon-blue/60 bg-[#071126] p-3 font-semibold text-white shadow-[0_0_20px_-6px_rgba(0,150,255,0.75)] transition-all duration-300 hover:scale-105 hover:bg-cobalt xl:h-auto xl:w-auto xl:justify-start xl:px-4 xl:py-3 ${
         show && !memberStoriesVisible
           ? 'translate-y-0 opacity-100'
           : 'pointer-events-none translate-y-4 opacity-0'

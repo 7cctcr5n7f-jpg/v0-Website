@@ -97,7 +97,7 @@ export default function HowItWorksPage() {
               description="Each round lasts 2.5 minutes, followed by 30 seconds of recovery — a complete 30-minute workout designed to push your fitness without wasting time."
             />
             <p className="mt-6 text-base leading-relaxed text-light-grey">
-              Trainers circulate throughout the gym to guide your technique, support your effort and
+              Coaches circulate throughout the gym to guide your technique, support your effort and
               keep every session running smoothly. No schedules. No waiting. Just arrive and train.
             </p>
             <Link

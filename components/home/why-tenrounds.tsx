@@ -11,13 +11,13 @@ const benefits = [
   {
     icon: CalendarOff,
     number: '02',
-    title: 'No class times',
-    desc: 'Walk in when it suits you. No booking or waiting.',
+    title: 'No fixed class times',
+    desc: 'Simply walk in during opening hours and your coach will get you started.',
   },
   {
     icon: UserRoundCheck,
     number: '03',
-    title: 'Trainers included',
+    title: 'Coaches included',
     desc: 'Expert guidance and motivation, right on the gym floor.',
   },
   {
