@@ -36,13 +36,6 @@ export function localBusinessSchema() {
       '@type': 'Place',
       name: `${a}, Pretoria East`,
     })),
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: business.rating.value,
-      reviewCount: business.rating.count,
-      bestRating: '5',
-      worstRating: '1',
-    },
     sameAs: [business.socials.instagram, business.socials.facebook],
   }
 }
