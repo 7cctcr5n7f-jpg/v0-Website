@@ -72,7 +72,7 @@ export function Experience() {
       />
 
       <div className="relative mx-auto max-w-7xl px-5 lg:px-8">
-        <div className="max-w-3xl">
+        <Reveal className="max-w-3xl">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-neon-blue">
             More than a workout
           </p>
@@ -85,11 +85,11 @@ export function Experience() {
             A different full-body workout every day. Your coach guides you, tracks your effort and
             helps you get the most out of every session.
           </p>
-        </div>
+        </Reveal>
 
         <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:mt-14 lg:grid-cols-4">
           {experiences.map((experience, index) => (
-            <Reveal key={experience.number} delay={index * 70} className="h-full">
+            <Reveal key={experience.number} delay={index * 90} variant="scale" className="h-full">
               <article className="group h-full overflow-hidden border border-neon-blue/20 bg-[#090b10] transition-colors duration-300 hover:border-neon-blue/60">
                 <div
                   className="relative overflow-hidden border-b border-neon-blue/25 bg-[#05070d]"
