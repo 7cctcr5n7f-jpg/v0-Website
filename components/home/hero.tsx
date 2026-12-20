@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, Clock3 } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 
 export function Hero() {
   return (
@@ -16,7 +16,7 @@ export function Hero() {
       <div className="absolute inset-0 bg-gradient-to-r from-black via-black/75 to-black/15" />
       <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/30" />
 
-      <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center px-5 pb-12 pt-28 sm:pb-16 lg:px-8">
+      <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center px-5 pb-20 pt-8 sm:pb-16 sm:pt-28 lg:px-8">
         <div className="max-w-[23rem] sm:max-w-3xl">
           <h1 className="mt-7 max-w-4xl font-display font-black uppercase leading-[0.88] tracking-[-0.055em] text-balance">
             <span className="block text-2xl text-white sm:text-5xl lg:text-6xl">
