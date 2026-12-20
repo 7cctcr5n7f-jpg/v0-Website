@@ -255,7 +255,8 @@ html {
 }
 
 @media (min-width: 1024px) {
-  .how-sticky-visual { min-height: 100%; }
+  .how-sticky-visual { align-self: stretch; min-height: 100%; }
+  .how-sticky-visual > .sticky { position: sticky; top: 7rem; }
   .how-step { scroll-margin-top: 28vh; }
 }
 @media (prefers-reduced-motion: reduce) {
