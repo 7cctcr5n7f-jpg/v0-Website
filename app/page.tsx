@@ -19,11 +19,13 @@ export default function HomePage() {
   return (
     <main>
       <JsonLd data={faqSchema(generalFaqs)} />
-      <Hero />
-      <WhyTenrounds />
-      <HowItWorks />
-      <Experience />
-      <Results />
+      <div className="home-story-sequence">
+        <Hero />
+        <WhyTenrounds />
+        <HowItWorks />
+        <Experience />
+        <Results />
+      </div>
       <TestimonialsSection
         dark
         carousel
