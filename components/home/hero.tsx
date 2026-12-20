@@ -4,7 +4,7 @@ import { ArrowRight } from 'lucide-react'
 
 export function Hero() {
   return (
-    <section className="hero-stage relative isolate flex min-h-[760px] flex-col justify-end overflow-hidden bg-black sm:min-h-[820px] lg:min-h-[min(900px,100svh)]">
+    <section className="home-story-scene hero-stage relative isolate flex min-h-[760px] flex-col justify-end overflow-hidden bg-black sm:min-h-[820px] lg:min-h-[100svh]">
       <Image
         src="/hero-home.png"
         alt="A TENROUNDS member smiling as she trains with a coach"
