@@ -4,14 +4,14 @@ import { ArrowRight } from 'lucide-react'
 
 export function Hero() {
   return (
-    <section className="relative isolate flex min-h-[760px] flex-col justify-end overflow-hidden bg-black sm:min-h-[820px] lg:min-h-[min(900px,100svh)]">
+    <section className="hero-stage relative isolate flex min-h-[760px] flex-col justify-end overflow-hidden bg-black sm:min-h-[820px] lg:min-h-[min(900px,100svh)]">
       <Image
         src="/hero-home.png"
         alt="A TENROUNDS member smiling as she trains with a coach"
         fill
         priority
         sizes="100vw"
-        className="object-cover object-[32%_center] sm:object-[52%_center] lg:object-[59%_center]"
+        className="hero-stage-image object-cover object-[32%_center] sm:object-[52%_center] lg:object-[59%_center]"
       />
       <div className="absolute inset-0 bg-gradient-to-r from-black via-black/75 to-black/15" />
       <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/30" />
@@ -19,25 +19,25 @@ export function Hero() {
       <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center px-5 pb-20 pt-8 sm:pb-16 sm:pt-28 lg:px-8">
         <div className="max-w-[23rem] sm:max-w-3xl">
           <h1 className="mt-7 max-w-4xl font-display font-black uppercase leading-[0.88] tracking-[-0.055em] text-balance">
-            <span className="block text-2xl text-white sm:text-5xl lg:text-6xl">
+            <span className="hero-line hero-line-1 block text-2xl text-white sm:text-5xl lg:text-6xl">
               Your membership
             </span>
-            <span className="mt-1 block text-xl text-white/80 sm:mt-2 sm:text-4xl lg:text-5xl">
+            <span className="hero-line hero-line-2 mt-1 block text-xl text-white/80 sm:mt-2 sm:text-4xl lg:text-5xl">
               should come with
             </span>
-            <span className="mt-2 block text-5xl text-white sm:text-7xl lg:text-8xl">
+            <span className="hero-line hero-line-3 mt-2 block text-5xl text-white sm:text-7xl lg:text-8xl">
               <span className="text-neon-blue">More</span>
             </span>
-            <span className="mt-1 block text-2xl text-white sm:mt-2 sm:text-5xl lg:text-6xl">
+            <span className="hero-line hero-line-4 mt-1 block text-2xl text-white sm:mt-2 sm:text-5xl lg:text-6xl">
               than a key tag.
             </span>
           </h1>
 
-          <p className="mt-5 max-w-xl text-pretty text-base leading-relaxed text-white/85 sm:text-lg">
+          <p className="hero-support mt-5 max-w-xl text-pretty text-base leading-relaxed text-white/85 sm:text-lg">
             A coach. A plan. A full-body workout. All in 30 minutes.
           </p>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="hero-action mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <Link
               href="/free-trial"
               className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-cobalt px-8 py-4 text-sm font-black uppercase tracking-wide text-accent-foreground transition-all hover:bg-neon-blue hover:blue-glow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon-blue"
@@ -47,20 +47,20 @@ export function Hero() {
             </Link>
           </div>
 
-          <p className="mt-4 text-sm text-white/70">
+          <p className="hero-footnote mt-4 text-sm text-white/70">
             No need to know boxing. All fitness levels are welcome.
           </p>
         </div>
       </div>
 
-      <div className="relative border-t border-white/15 bg-black/65 backdrop-blur">
+      <div className="hero-proof relative border-t border-white/15 bg-black/65 backdrop-blur">
         <div className="mx-auto grid max-w-7xl grid-cols-3 divide-x divide-white/15 px-5 lg:px-8">
           {[
             { value: '30 MIN', label: 'Full-body workout' },
             { value: '10 ROUNDS', label: 'Structured stations' },
             { value: 'NO CLASSES', label: 'Train on your time' },
-          ].map((item) => (
-            <div key={item.label} className="px-2 py-4 text-center sm:py-5">
+          ].map((item, index) => (
+            <div key={item.label} className="px-2 py-4 text-center sm:py-5" style={{ animationDelay: `${850 + index * 110}ms` }}>
               <p className="font-display text-sm font-black uppercase tracking-wide text-white sm:text-xl">
                 {item.value}
               </p>
