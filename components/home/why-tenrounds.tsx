@@ -32,7 +32,7 @@ export function WhyTenrounds() {
   return (
     <section
       id="difference"
-      className="relative isolate scroll-mt-20 overflow-hidden bg-[#090a0d] py-14 sm:py-20 lg:py-24"
+      className="home-story-scene relative isolate scroll-mt-20 overflow-hidden bg-[#090a0d] py-14 sm:py-20 lg:py-24"
     >
       <div
         aria-hidden="true"
