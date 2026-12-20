@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowDown, ArrowRight, Clock3 } from 'lucide-react'
+import { ArrowRight, Clock3 } from 'lucide-react'
 
 export function Hero() {
   return (
@@ -39,8 +39,7 @@ export function Hero() {
           </h1>
 
           <p className="mt-5 max-w-xl text-pretty text-base leading-relaxed text-white/85 sm:text-lg">
-            Just show up. Your workout is planned, a coach is on the floor, and your first session
-            is free.
+            A coach. A plan. A full-body workout. All in 30 minutes.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -51,13 +50,6 @@ export function Hero() {
               Book your free trial
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
             </Link>
-            <a
-              href="#how-it-works"
-              className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full border border-neon-blue/70 bg-black/35 px-8 py-4 text-sm font-bold uppercase tracking-wide text-white backdrop-blur transition-colors hover:bg-cobalt focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon-blue"
-            >
-              See how it works
-              <ArrowDown className="size-4 text-neon-blue" aria-hidden="true" />
-            </a>
           </div>
 
           <p className="mt-4 text-sm text-white/70">
