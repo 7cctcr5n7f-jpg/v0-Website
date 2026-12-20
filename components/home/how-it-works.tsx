@@ -106,7 +106,7 @@ export function HowItWorks() {
           </p>
         </Reveal>
 
-        <div className="mt-10 lg:mt-16 lg:grid lg:grid-cols-[1.08fr_0.92fr] lg:items-start lg:gap-14">
+        <div className="mt-10 lg:mt-16 lg:grid lg:grid-cols-[1.08fr_0.92fr] lg:items-stretch lg:gap-14">
           <div className="how-sticky-visual relative hidden lg:block">
             <div className="sticky top-28">
               <div className="relative aspect-[4/4.25] overflow-hidden border border-white/10 bg-black shadow-[0_30px_90px_-45px_rgba(0,71,255,0.5)]">
