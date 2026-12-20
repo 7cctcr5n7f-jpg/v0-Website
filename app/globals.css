@@ -275,3 +275,70 @@ html {
   }
   html { scroll-behavior: auto; }
 }
+
+
+/* Full-screen pinned story sequence: each scene replaces the previous one
+   while the user scrolls through the sequence. Mobile keeps natural flow. */
+@media (min-width: 1024px) {
+  .home-story-scene {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 640px;
+    max-height: 100svh;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .home-story-sequence > .home-story-scene:nth-child(1) { z-index: 1; }
+  .home-story-sequence > .home-story-scene:nth-child(2) { z-index: 2; }
+  .home-story-sequence > .home-story-scene:nth-child(3) { z-index: 3; }
+  .home-story-sequence > .home-story-scene:nth-child(4) { z-index: 4; }
+  .home-story-sequence > .home-story-scene:nth-child(5) { z-index: 5; }
+
+  .home-story-scene > div:not([aria-hidden="true"]) {
+    min-height: 0;
+  }
+
+  .home-story-scene#difference > div.mx-auto {
+    height: 100%;
+    justify-content: center;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+  }
+
+  .home-story-scene#member-stories > div.mx-auto {
+    height: 100%;
+    justify-content: center;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+  }
+
+  .home-story-scene#member-stories article img {
+    max-height: 54svh;
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 760px) {
+  .home-story-scene#difference > div.mx-auto,
+  .home-story-scene#member-stories > div.mx-auto {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+
+  .home-story-scene#difference h2 {
+    font-size: clamp(2.6rem, 5vw, 4rem);
+  }
+
+  .home-story-scene#difference .mt-8 {
+    margin-top: 1rem;
+  }
+
+  .home-story-scene#difference .mt-10 {
+    margin-top: 1rem;
+  }
+
+  .home-story-scene#member-stories .mt-10 {
+    margin-top: 1rem;
+  }
+}
