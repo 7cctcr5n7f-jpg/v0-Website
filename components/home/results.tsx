@@ -20,7 +20,7 @@ export function Results() {
           description="Real people. Real progress. Real experiences from members who have made TENROUNDS part of their routine."
         />
 
-        <Reveal className="mt-10 sm:mt-14">
+        <Reveal className="mt-10 sm:mt-14" variant="scale">
           <article className="overflow-hidden rounded-2xl border border-white/10 bg-[#090b10] md:grid md:grid-cols-[0.8fr_1.2fr]">
             <div className="relative min-w-0 bg-[#07090e]">
               <Image
